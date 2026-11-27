@@ -8,6 +8,11 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      LLM_BASE_URL: http://127.0.0.1:9/v1
+      LLM_API_KEY: ci-dummy-key
+      CLAUSE_MODEL: ci-model
+      DEVIL_MODEL: ci-model
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

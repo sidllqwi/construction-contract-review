@@ -1,5 +1,7 @@
 ﻿# 建筑合同审查助手 · 证据核验切片
 
+[![CI](https://github.com/sidllqwi/construction-contract-review/actions/workflows/ci.yml/badge.svg)](https://github.com/sidllqwi/construction-contract-review/actions/workflows/ci.yml) · [在线报告](https://sidllqwi.github.io/construction-contract-review/) · [GitHub 仓库](https://github.com/sidllqwi/construction-contract-review)
+
 一句话：**每条审查结论都必须能指回合同原文；指不回去的票，权重为 0。**
 
 这不是一个"AI 读合同给建议"的产品，而是一个可被验证的判决流程：规则层先找出偏离，多个受限验证器投票，确定性核验器给每张票定级，加权公式出结论。模型只负责"看出问题"，不负责"决定自己说得对"。
@@ -18,7 +20,7 @@ npm run run:rebuild # 把已有 out/review-<hash>.json 重建为 out/runs/<runId
 npm run review    # 每条发现跑条款派 + 反方两个隔离 loop，出加权判决（当前样本约 74 秒，并发 9）
 npm run revisions # 从已有成功 run 生成 SKU-R2 方向级修改建议（不调模型）
 npm run evidence  # 把 run 的合同锚、条文锚、票和 evidence/*.json 聚合成证据包（不调模型）
-npm run public:contracts # 把 samples/public 的 pdftotext 输出归一化为可解析的 Markdown（不调模型）
+npm run public:contracts # 从本地 PDF 生成公开合同 Markdown（PDF/TXT 不入库，需先从来源下载）
 npm run trap      # 固定反例：条款派 +1 / 反方 −1 / 判决 drop（3 连跑应一致）
 npm run ui        # 本地审查台：127.0.0.1:4399，自动开浏览器，可上传合同，刷新即重新解析
 npm run report    # 生成单文件 out/report.html，可直接发给别人
