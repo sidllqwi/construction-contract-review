@@ -1,0 +1,114 @@
+﻿version: 1
+# 规则只做一件事："发现与示范文本/强制性规定的数字或表述偏离"。
+# 它不下法律结论，direction 只表示"这个偏离对承包人有利还是不利"。
+rules:
+  - id: PRICE-01
+    title: 固定总价包死，材料价格一律不调
+    clause: "2"
+    sectionTitles: ["价格调整", "合同价格"]
+    kind: presence
+    severity: major
+    claim: 合同把材料价格波动、政策调整、汇率与人工上涨风险全部包死，超出合理风险分担范围
+    baselineRef: GF-2017-0201 专用条款 11.1 应约定价格形式与风险范围
+    patterns: ["一律不予调整", "不因国家政策调整"]
+
+  - id: PAY-01
+    title: 背靠背付款
+    clause: "3"
+    sectionTitles: ["合同价格、计量与支付", "合同价款支付"]
+    kind: presence
+    severity: critical
+    claim: 发包人以收到建设单位付款为前提付款，业主未付则发包人不承担支付义务（背靠背条款）
+    baselineRef: 最高法批复（大型企业 vs 中小企业）+ 保障中小企业款项支付条例
+    patterns: ["建设单位未支付的部分，发包人不承担支付义务"]
+
+  - id: PAY-03
+    title: 质量保证金比例超限
+    clause: "4"
+    sectionTitles: ["质量保证金", "缺陷责任"]
+    kind: numeric
+    severity: critical
+    claim: 质量保证金预留比例 {value}%，超过 3% 的上限
+    baselineRef: 建质〔2017〕138 号、GF-2017-0201 第 15.3 条
+    unit: percent
+    baseline: 3
+    deviation: higher_is_risk
+
+  - id: TIME-02
+    title: 工期违约金无上限
+    clause: "5"
+    sectionTitles: ["工期与违约责任", "违约", "工期和进度"]
+    kind: presence
+    severity: major
+    claim: 工期违约金按日 0.5% 计且不设上限，与损失相当原则不符
+    baselineRef: 民法典第 585 条；实务惯例封顶于合同价 5%–10%
+    patterns: ["不设上限"]
+
+  - id: CHG-02
+    title: 变更估价缺少逾期视为认可
+    clause: "6"
+    sectionTitles: ["工程变更", "变更"]
+    targetClauses: ["10.4.2", "10.4.1", "6.3"]
+    kind: absent
+    severity: major
+    claim: 变更估价审批未约定"发包人逾期未批视为认可"，审批可被无限拖延
+    baselineRef: GF-2017-0201 第 10.4.2 条默示认可机制
+    require: ["视为认可", "视为批准"]
+    fallbackQuote: "发包人应在收到变更估价申请后 14 日内审批完毕"
+
+  - id: QTY-01
+    title: 工程量偏差调价区间被压窄
+    clause: "7"
+    sectionTitles: ["计量与工程量偏差", "合同价格、计量与支付"]
+    kind: numeric
+    severity: major
+    claim: 工程量偏差调价区间收缩至 ±{value}%，超出部分仍按原单价，缺少示范文本要求的清单偏差修正机制
+    baselineRef: GF-2017-0201 第 1.13 条（工程量清单偏差超出约定范围应修正并调价）；15% 仅是产品参考阈值，来自第 10.4.1 条变更工程量规则，不直接适用于本样本
+    unit: percent
+    baseline: 15
+    deviation: lower_is_risk
+
+  - id: RISK-01
+    title: 不可抗力损失全部由承包人承担
+    clause: "8"
+    sectionTitles: ["不可抗力"]
+    kind: presence
+    severity: critical
+    claim: 不可抗力造成的工程、材料设备、机械损失与停工损失全部由承包人承担，且不得索赔工期
+    baselineRef: GF-2017-0201 第 17.3 条（不可抗力损失由双方按规则分担）
+    patterns: ["均由承包人自行承担", "不得因此提出费用补偿或工期顺延"]
+
+  - id: SETTLE-01
+    title: 核减率罚则
+    clause: "9"
+    sectionTitles: ["竣工结算与审计", "竣工结算"]
+    kind: presence
+    severity: minor
+    claim: 核减率超 5% 即承担审计费并按核减额 20% 支付违约金，比例偏高可主张调整
+    baselineRef: 司法实践一般认可限制高估冒算条款，但比例过高可请求调整
+    patterns: ["按核减金额的 20%"]
+
+  - id: MISS-01
+    title: 缺陷责任期约定缺失
+    clause: "10"
+    sectionTitles: ["缺陷责任期与保修", "缺陷责任"]
+    targetClauses: ["15.2", "10.2"]
+    kind: absent
+    severity: major
+    claim: 缺陷责任期的期限、起算时点与质保金返还方式均未约定，质保金返还没有依据
+    baselineRef: GF-2017-0201 第 15.2 / 15.3 条
+    require: ["缺陷责任期自.{0,12}起算", "缺陷责任期.{0,6}(?:为|共计).{0,6}\\d+\\s*(?:个月|日|天)", "缺陷责任期的具体期限.{0,24}\\d+\\s*(?:个月|日|天)", "缺陷责任期.{0,12}返还"]
+    fallbackQuote: "未作约定"
+
+  - id: CLM-01
+    title: 索赔意向通知期限偏离
+    clause: "11"
+    sectionTitles: ["索赔"]
+    kind: numeric
+    severity: minor
+    claim: 索赔意向通知期限为 {value} 日（示范文本 28 日），期限放宽对承包人有利，不构成风险
+    claimWhenAdverse: 索赔意向通知期限被缩短至 {value} 日（示范文本 28 日），承包人更容易丧失索赔权
+    baselineRef: GF-2017-0201 第 19.1 条（28 天）
+    unit: days
+    baseline: 28
+    deviation: higher_is_better

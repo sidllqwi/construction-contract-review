@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建筑合同审查助手 · 合同-GF2017改编-含埋伏.md</title>
+<style>
+:root{
+  --board:#ded4bd; --board2:#ebe2ce; --paper:#fffbf2; --paper2:#f7f0df;
+  --pane:#efe7d3; --card:#fffdf6;
+  --ink:#211e17; --ink2:#5f5645; --ink3:#8c7f68;
+  --line:#d7c9ae; --line2:#b6a789;
+  --red:#a93324; --red-bg:rgba(169,51,36,.10); --red-bg2:rgba(169,51,36,.18);
+  --green:#1e6b4f; --green-bg:rgba(30,107,79,.09); --green-bg2:rgba(30,107,79,.17);
+  --amber:#8c6108; --amber-br:#b8810e; --amber-bg:rgba(184,129,14,.12);
+  --blue:#244f87; --blue-bg:rgba(36,79,135,.08);
+  --gray:#6d6455; --gray-bg:rgba(109,100,85,.10);
+  --hard:3px 3px 0 rgba(33,30,23,.10);
+  --sans:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','WenQuanYi Micro Hei',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'Songti SC','STSong','Noto Serif CJK SC','SimSun','NSimSun',serif;
+  --mono:ui-monospace,'SF Mono','Cascadia Mono',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;color:var(--ink);background-color:var(--board);
+  background-image:linear-gradient(rgba(90,75,45,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(90,75,45,.05) 1px,transparent 1px);
+  background-size:28px 28px;font:13px/1.6 var(--sans);overflow:hidden;
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.025;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:var(--red-bg2)}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+*{scrollbar-width:thin;scrollbar-color:#c9bc9f #ece5d4}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#ece5d4;border-left:1px solid var(--line)}
+::-webkit-scrollbar-thumb{background:#c9bc9f;border:2px solid #ece5d4}
+::-webkit-scrollbar-thumb:hover{background:#a89a7c}
+
+.app{height:100vh;max-width:1900px;margin:0 auto;display:flex;flex-direction:column}
+
+/* ===== 图纸标题栏 ===== */
+.topbar{flex:none;position:relative;z-index:40;background:linear-gradient(180deg,var(--paper2),#f3ebd9);border-bottom:3px double var(--ink);padding:0 20px 11px}
+.brand-row{display:flex;align-items:center;gap:12px;padding:12px 0 9px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seal{width:35px;height:35px;flex:none;background:var(--red);color:#fff8ec;font:700 20px/1 var(--serif);display:grid;place-items:center;box-shadow:var(--hard);border:1px solid #7d2419}
+.brand{flex:1 1 420px;min-width:250px}
+.brand-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand-title h1{margin:0;font-size:20px;letter-spacing:.06em}
+.brand-sub{font-size:11px;color:var(--ink2);letter-spacing:.06em}
+.brand-desc{margin-top:2px;font-size:10.5px;color:var(--ink3)}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.mode-chip{font:10px var(--mono);letter-spacing:.06em;border:1px dashed var(--line2);padding:3px 8px;background:var(--paper);color:var(--ink2)}
+.action-link{font-size:11px;text-decoration:none;border:1px solid var(--line2);background:var(--paper);padding:4px 9px;color:var(--blue);box-shadow:2px 2px 0 rgba(33,30,23,.06)}
+.action-link:hover{background:var(--blue);border-color:var(--blue);color:var(--paper2)}
+.action-link.alert{border-color:var(--amber-br);color:var(--amber);background:var(--amber-bg)}
+
+.contract-row{display:flex;align-items:center;gap:9px;padding:8px 0 7px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.contract-name{font:700 15px var(--serif);letter-spacing:.03em}
+.hashchip{display:inline-flex;align-items:center;gap:5px;font:10px var(--mono);border:1px solid var(--line2);background:var(--paper);padding:3px 7px;color:var(--blue)}
+.hashchip b{font-weight:700;letter-spacing:.05em}
+.docmeta{font:10px var(--mono);color:var(--ink3);margin-left:auto;letter-spacing:.03em}
+.runmeta{font:10px var(--mono);color:var(--ink3);border-left:1px solid var(--line);padding-left:9px}
+
+.dash{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(360px,.9fr);gap:12px;margin-top:10px}
+.stats{display:flex;position:relative;border:1px solid var(--line2);background:var(--paper);padding:7px 2px 12px;box-shadow:2px 2px 0 rgba(33,30,23,.05)}
+.stat{flex:1;min-width:60px;text-align:center;padding:0 5px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat .n{display:block;font:700 22px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.stat .l{display:block;margin-top:2px;font-size:10.5px;font-weight:700}
+.stat .s{display:none;margin-top:1px;font-size:9px;color:var(--ink3);white-space:nowrap}
+.stat-extra{flex:0 0 auto;align-self:center;border-left:1px solid var(--line);padding:0 10px;font:9px var(--mono);color:var(--ink3);white-space:nowrap}
+.n.red{color:var(--red)}.n.green{color:var(--green)}.n.amber{color:var(--amber)}.n.gray{color:var(--gray)}.n.ink{color:var(--ink)}
+.dist{position:absolute;left:0;right:0;bottom:0;height:4px;display:flex;background:var(--gray-bg)}
+.dist i{height:100%;transition:width .6s ease}
+.d-adopt{background:var(--red)}.d-downgrade{background:var(--amber-br)}.d-drop{background:#a89a7c}.d-hold{background:#d29b28}.d-note{background:var(--green)}.d-none{background:var(--line2)}
+
+.agents{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line2);background:var(--paper);padding:8px 12px 7px;box-shadow:2px 2px 0 rgba(33,30,23,.05)}
+.agents-head{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--ink2);flex-wrap:wrap}
+.chip-amber{font:10px var(--mono);color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-br);padding:1px 6px}
+.agent-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;font-size:11px}
+.agent-name{font-weight:700;border:1px solid var(--ink);background:var(--paper2);padding:0 5px;font-size:10.5px}
+.agent-name.opp{border-color:var(--blue);color:var(--blue)}
+.agent-model{font:10px var(--mono);background:var(--gray-bg);padding:0 5px;color:var(--ink)}
+.agent-duty{font-size:10.5px;color:var(--ink2)}
+.agents-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:5px;margin-top:2px}
+.rulechip{font-size:9.5px;color:var(--ink2);border:1px dashed var(--line2);padding:1px 5px}
+.weights{font:9.5px var(--mono);color:var(--ink3)}
+.thesis{font:700 12px var(--serif);color:var(--red);margin-left:auto;white-space:nowrap}
+.thesis::before{content:'';display:inline-block;width:6px;height:6px;background:var(--red);margin-right:5px;vertical-align:1px}
+
+.flowbar{display:flex;align-items:center;gap:0;margin-top:10px;border:1px solid var(--line);background:var(--paper);overflow:hidden}
+.flow-step{flex:1;position:relative;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 4px;font-size:10.5px;color:var(--ink3);border-right:1px solid var(--line)}
+.flow-step:last-child{border-right:0}
+.flow-step b{font:700 9px var(--mono);color:var(--ink3)}
+.flow-step.on{background:var(--ink);color:var(--paper2)}
+.flow-step.on b{color:#e5cda6}
+.flow-step.done{color:var(--green);background:var(--green-bg)}
+.flow-step.done b{color:var(--green)}
+
+/* ===== 工作台三栏 ===== */
+.workbench{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr) minmax(470px,.9fr)}
+.rail{min-height:0;overflow-y:auto;background:var(--paper2);border-right:1px solid var(--line2);padding:12px 12px 60px}
+.rail-title{display:flex;align-items:baseline;gap:7px;margin:1px 0 8px;font:700 10px var(--mono);letter-spacing:.16em;color:var(--ink2)}
+.rail-title b{color:var(--red);font-size:14px}
+.rail-fold{margin:2px 0 10px;border-top:1px dashed var(--line2);padding-top:8px}
+.rail-fold summary{display:flex;align-items:baseline;gap:7px;cursor:pointer;font:700 10px var(--mono);letter-spacing:.16em;color:var(--ink2);list-style:none}
+.rail-fold summary::-webkit-details-marker{display:none}
+.rail-fold summary b{color:var(--red);font-size:14px;font-weight:700}
+.rail-fold summary small{font:9px var(--mono);color:var(--ink3);letter-spacing:0;margin-left:auto}
+.rail-fold summary::before{content:'▸';color:var(--blue);font-size:14px}
+.rail-fold[open] summary::before{content:'▾'}
+.rail-fold-body{padding-top:8px}
+.rail-section{margin:0}
+.rail-section summary{list-style:none;cursor:pointer}
+.rail-section summary::-webkit-details-marker{display:none}
+.rail-section summary::before{content:'▾';color:var(--blue);font-size:14px;margin-right:-2px}
+.rail-section:not([open]) summary::before{content:'▸'}
+.audit-line{margin-top:6px;font:9px var(--mono);line-height:1.6;color:var(--ink3)}
+.rail-block{border:1px solid var(--line2);background:var(--paper);padding:10px 11px;margin-bottom:10px;box-shadow:2px 2px 0 rgba(33,30,23,.05);scroll-margin:10px}
+.rail-block .plan-head{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.rail-block .plan-head strong{font-size:11px;letter-spacing:.04em}
+.rail-block .plan-status{font:9.5px var(--mono);color:var(--blue)}
+.rail-block .sub{display:block;margin-top:5px;font-size:9.5px;line-height:1.55;color:var(--ink3)}
+.rail-block .plan-msg{margin-top:5px;font-size:10px;line-height:1.55;color:var(--ink2)}
+.upload-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.upload-row input[type=file]{max-width:100%;font-size:9.5px;color:var(--ink2)}
+.upload-row button,.plan-actions button,.check-head button{border:1px solid var(--line2);background:var(--paper2);padding:4px 8px;font-size:10px;box-shadow:1px 1px 0 rgba(33,30,23,.06)}
+.upload-row button:hover,.plan-actions button:hover,.check-head button:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.plan-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
+.plan-actions button.primary{border-color:var(--ink);background:var(--ink);color:var(--paper);font-weight:700}
+.plan-actions button.primary:hover{background:var(--red);border-color:var(--red)}
+.plan-actions .sub{margin:0;flex-basis:100%;font-size:9px}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}
+.plan-kv{border:1px solid var(--line);background:var(--paper2);padding:4px 6px;font-size:9px;line-height:1.5}
+.plan-kv .k{display:block;color:var(--ink3)}
+.plan-kv .v{display:block;color:var(--ink);font-family:var(--mono);word-break:break-word}
+.plan-section{margin-top:6px;font-size:9.5px;line-height:1.55;color:var(--ink2)}
+.plan-section b{display:block;margin-bottom:2px;font-size:9px;font-weight:400;color:var(--ink3)}
+.plan-chips{display:flex;flex-wrap:wrap;gap:3px}
+.plan-chip{display:inline-block;padding:1px 5px;border:1px solid #c9d8c9;background:#eef5ee;color:#1d5b3a;font-size:9px;text-decoration:none;line-height:1.55}
+.plan-chip.demo{border-color:#cfd9e8;background:#f0f4fa;color:#274b78}
+.plan-exclusions{margin:2px 0 0 12px;padding:0}
+.plan-exclusions li{margin:0}
+.focus-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.focus-chips label{display:inline-flex;align-items:center;gap:3px;border:1px solid #dfd3bd;background:#fbf7ec;padding:2px 6px;font-size:9.5px;color:#5e4c2c;cursor:pointer}
+.focus-chips label:has(input:checked){border-color:#9c7a38;background:#f4e9cd;color:#4d3614}
+.focus-chips input{accent-color:#9c7a38;margin:0;width:11px;height:11px}
+.focus-chips label:has(input:disabled){opacity:.55;cursor:not-allowed}
+.progress-box .progress-top{display:flex;justify-content:space-between;gap:6px;font:9.5px var(--mono);color:var(--ink2);flex-wrap:wrap}
+.progress-track{height:8px;background:#e7decb;border:1px solid var(--line);margin:6px 0;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--blue);transition:width .3s ease}
+.progress-fill.failed{background:var(--red)}
+.progress-msg{font-size:9.5px;color:var(--ink2);line-height:1.55}
+.progress-errors{margin:4px 0 0 14px;padding:0;color:var(--red);font-size:9px}
+.check-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.check-msg{margin-top:5px;font-size:9.5px;color:var(--ink3);line-height:1.55}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.check-card{border:1px solid var(--line);background:var(--paper2);padding:5px 6px;font-size:9px;line-height:1.5}
+.check-card.ok{border-color:#b9d8c6;background:#f4faf5}
+.check-card.fail{border-color:#e3b7b3;background:#fdf5f4}
+.check-card .name{font-weight:700;margin-bottom:2px}
+.check-card .kv{color:var(--ink3);font-family:var(--mono);font-size:8px}
+.check-card .err{color:var(--red);margin-top:2px}
+.check-card .why{margin-top:2px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.check-card .retry{margin-top:4px;border:1px solid var(--line2);background:var(--paper);padding:1px 5px;font-size:8px}
+
+/* ===== 合同底稿 ===== */
+.reader{min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--board2)}
+.pane-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line2);padding:9px 14px 8px;background:rgba(247,240,223,.94);position:sticky;top:0;z-index:15;backdrop-filter:blur(5px)}
+.ph-title{font-size:12px;font-weight:700;letter-spacing:.08em}
+.ph-eyebrow{font:9px var(--mono);letter-spacing:.12em;color:var(--ink3)}
+.doc-zoom{display:flex;align-items:center;gap:3px;margin-left:auto;border:1px solid var(--line2);background:var(--paper);padding:2px 3px}
+.doc-zoom button{border:1px solid var(--line);background:var(--paper2);width:26px;height:24px;padding:0;font:700 15px/1 var(--mono);color:var(--ink2)}
+.doc-zoom button:hover{background:var(--ink);color:var(--paper)}
+.doc-zoom span{min-width:48px;text-align:center;font:12px var(--mono);color:var(--ink2)}
+.legend{display:flex;gap:9px;margin-left:0;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.lg{display:inline-block;width:16px;border-bottom:2px solid;vertical-align:middle;margin-right:3px}
+.lg-bad{border-color:var(--red)}.lg-good{border-color:var(--green)}.lg-ev{border-color:var(--blue);border-bottom-style:dotted}
+.document-scroll{flex:1;min-height:0;overflow:auto;padding:22px 24px 80px}
+.paper{max-width:830px;margin:0 auto;position:relative;background:var(--paper);border:1px solid #8e8067;box-shadow:4px 4px 0 rgba(33,30,23,.08);padding:20px 30px 34px 46px;background-image:linear-gradient(90deg,transparent 35px,rgba(169,51,36,.20) 35px,rgba(169,51,36,.20) 36px,transparent 36px)}
+.paper-head{border-bottom:3px double var(--ink);padding:0 0 9px;margin:0 0 13px;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.paper-title{font:700 16px var(--serif);letter-spacing:.12em}
+.paper-meta{font:9px var(--mono);color:var(--ink3);margin-left:auto}
+.paper pre{white-space:pre-wrap;word-break:break-word;margin:0;font:14px/1.95 var(--serif);color:var(--ink);text-align:justify;font-size:calc(24px * var(--doc-zoom,1))}
+.page-mark{display:inline-block;margin:13px 0 5px;padding:0 7px;border:1px solid var(--line2);background:var(--paper2);color:var(--ink2);font:9px var(--mono);letter-spacing:.08em}
+mark{background:transparent;border-bottom:2px solid var(--blue);padding:1px 0;cursor:pointer;border-radius:1px;transition:background .12s}
+mark.adverse{border-color:var(--red);background:var(--red-bg)}
+mark.protection{border-color:var(--green);background:var(--green-bg)}
+mark.flash{background:var(--amber-bg);box-shadow:0 0 0 2px rgba(184,129,14,.35)}
+
+/* ===== 发现清单 ===== */
+.findings{min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--pane);border-left:1px solid var(--line2)}
+.findings .pane-head{background:rgba(239,231,211,.95)}
+.findings-headline{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.findings-headline b{font:700 13px var(--serif);letter-spacing:.06em}
+.findings-headline span{font:9px var(--mono);color:var(--ink3)}
+.listcount{margin-left:auto;font:9px var(--mono);color:var(--ink3)}
+.filters{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line2);background:var(--paper);padding:3px 7px;font-size:9.5px;color:var(--ink2);box-shadow:1px 1px 0 rgba(33,30,23,.04)}
+.filters button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.findings-list{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 60px;display:flex;flex-direction:column;gap:9px}
+.card{border:1px solid var(--line);border-left:4px solid var(--line2);background:var(--card);padding:10px 11px 9px;box-shadow:2px 2px 0 rgba(33,30,23,.04);cursor:pointer;scroll-margin:10px;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-1px);box-shadow:var(--hard)}
+.card.adverse{border-left-color:var(--red)}
+.card.protection{border-left-color:var(--green)}
+.card.adopt{border-left-color:var(--red)}
+.card.downgrade{border-left-color:var(--amber-br)}
+.card.drop{border-left-color:#9e927b}
+.card.hold{border-left-color:#d29b28}
+.card header{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font:9.5px var(--mono);color:var(--ink2)}
+.card .idx{width:16px;height:16px;display:inline-grid;place-items:center;border:1px solid var(--line2);background:var(--paper2);color:var(--ink2);font-size:8px}
+.card .rule{color:var(--blue);font-weight:700;letter-spacing:.04em}
+.pill{font-size:9px;padding:0 5px;border:1px solid var(--line2);color:var(--ink3);background:var(--paper)}
+.pill.sev-critical{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+.pill.sev-major{color:var(--amber);border-color:var(--amber-br);background:var(--amber-bg)}
+.pill.sev-minor{color:var(--gray);background:var(--gray-bg)}
+.pill.dir-adverse{color:#fff8ec;background:var(--red);border-color:var(--red)}
+.pill.dir-protection{color:#fff8ec;background:var(--green);border-color:var(--green)}
+.stamp{font:700 8.5px var(--mono);letter-spacing:.08em;padding:1px 6px;border:2px double;margin-left:auto}
+.st-adopt{color:var(--red);border-color:var(--red)}
+.st-downgrade,.st-hold{color:var(--amber);border-color:var(--amber-br)}
+.st-drop{color:var(--gray);border-color:#a89a7c}
+.st-protection{color:var(--green);border-color:var(--green)}
+.st-pending{color:var(--ink3);border-color:var(--line2)}
+.card h3{margin:7px 0 4px;font:700 13.5px/1.35 var(--sans);letter-spacing:.01em}
+.claim{margin:0 0 6px;font-size:10.5px;line-height:1.65;color:var(--ink2)}
+.card .fold{margin-top:7px;border-top:1px dashed var(--line);padding-top:5px}
+.card .fold summary{display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;font-size:16px;color:var(--blue);list-style:none}
+.card .fold summary::-webkit-details-marker{display:none}
+.fold-hint{font:9px var(--mono);color:var(--ink3);text-align:right}
+.fold-body{padding-top:5px}
+.card-reason{margin:3px 0 0;color:var(--amber)}
+.card-detail{display:none}
+.card.open .card-detail{display:block}
+.card-toggle{display:block;margin-left:2px;padding:2px 7px;border:1px solid var(--line2);background:var(--paper);font:12px var(--mono);color:var(--blue);cursor:pointer;white-space:nowrap}
+.card-toggle:hover{color:var(--red);border-color:var(--red)}
+.card.open .card-toggle{color:var(--ink3);background:var(--paper2)}
+blockquote{margin:0 0 5px;padding:5px 8px;border-left:2px solid var(--line2);background:var(--paper2);font:11px/1.65 var(--serif);color:var(--ink)}
+.meta{margin:0 0 2px;font:9px var(--mono);color:var(--blue)}
+.basis{margin:0;font-size:9.5px;line-height:1.5;color:var(--ink3)}
+.citations{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:5px}
+.cite-label{font-size:8.5px;color:var(--ink3);letter-spacing:.05em}
+.cite{display:inline-block;padding:1px 5px;border:1px solid #c9d8c9;border-radius:999px;background:#eef5ee;color:#1d5b3a;font-size:9px;text-decoration:none;line-height:1.6}
+.cite:hover{background:#dcecdc}
+.cite.tier-demonstration{border-color:#cfd9e8;background:#f0f4fa;color:#274b78}
+.cite.tier-industry{border-color:#e3d8c5;background:#faf6ed;color:#6b4e1f}
+.cite-note{flex-basis:100%;font-size:8.5px;line-height:1.5;color:var(--ink3)}
+.no-source{margin:5px 0 0;font-size:9px;color:#8a6100}
+.votes{margin-top:7px;border-top:1px dashed var(--line);padding-top:6px}
+.vote{display:flex;gap:5px;align-items:baseline;flex-wrap:wrap;font:9.5px var(--mono);color:var(--ink2)}
+.vote .who{min-width:38px;color:var(--ink3)}
+.vote .num{font-weight:700}
+.vote .num.pos{color:var(--green)}.vote .num.neg{color:var(--red)}
+.vote .grade{color:var(--ink2)}
+.reason{margin:2px 0 5px 43px;font-size:9.5px;line-height:1.55;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.decision{margin-top:4px;font-size:10px;font-family:var(--mono);font-weight:700}
+.decision.adopt{color:var(--red)}.decision.downgrade,.decision.hold{color:var(--amber)}.decision.drop{color:var(--gray)}
+.decision-reason{margin-top:2px;font-size:9px;line-height:1.5;color:var(--ink3)}
+.errors{margin:3px 0 0 14px;padding:0;color:var(--red);font-size:9px;line-height:1.5}
+.errors li{margin:0}
+.revision{margin-top:7px;padding:7px 8px;border:1px solid #e6d8b8;background:#fcf8ec}
+.rev-head{display:flex;justify-content:space-between;gap:5px;align-items:baseline;font-size:9px;color:#6b4e1f;letter-spacing:.05em}
+.rev-head em{font-style:normal;font-size:8px;color:#8d8067}
+.revision ol{margin:4px 0 3px 14px;padding:0;font-size:9.5px;line-height:1.55;color:#3f3a31}
+.revision li{margin:1px 0}
+.rev-side{margin:2px 0 1px;font-size:8.5px;line-height:1.5;color:#6b6254}
+.rev-meta{margin:1px 0 0;font-size:8px;color:#8d8067;text-align:right}
+.pending{margin-top:6px;font-size:9.5px;color:var(--ink3);font-style:italic}
+.empty{padding:40px 15px;text-align:center;color:var(--ink2);border:1px dashed var(--line2);background:var(--paper)}
+
+/* 大字校准：先保证可读性，再谈密度。微标签不再低于 14px。 */
+body{font-size:22px;line-height:1.7}
+.brand-title h1{font-size:32px}
+.brand-sub{font-size:15px}
+.brand-desc{font-size:15px;line-height:1.55}
+.mode-chip{font-size:14px}
+.action-link{font-size:15px;padding:7px 12px}
+.contract-name{font-size:22px}
+.hashchip,.docmeta,.runmeta{font-size:14px}
+.stat .n{font-size:48px}
+.stat .l{font-size:17px}
+.stat-extra{font-size:14px;padding:0 14px}
+.agents-head{font-size:15px}
+.chip-amber{font-size:14px}
+.agent-row{font-size:15px}
+.agent-name{font-size:14px;padding:2px 8px}
+.agent-model{font-size:14px;padding:2px 8px}
+.agent-duty{font-size:14px}
+.rulechip,.weights{font-size:13px}
+.thesis{font-size:17px}
+.flow-step{font-size:15px;padding:10px 4px}
+.flow-step b{font-size:12px}
+.rail-title{font-size:14px}
+.rail-title b{font-size:20px}
+.rail-block .plan-head strong{font-size:16px}
+.rail-block .plan-status{font-size:14px}
+.rail-block .sub{font-size:14px;line-height:1.6}
+.rail-block .plan-msg{font-size:15px}
+.upload-row input[type=file]{font-size:14px}
+.upload-row button,.plan-actions button,.check-head button{font-size:15px;padding:7px 11px}
+.plan-actions .sub{font-size:13.5px}
+.plan-kv{font-size:14px;padding:7px 8px}
+.plan-section{font-size:14.5px}
+.plan-section b{font-size:13.5px}
+.plan-chip{font-size:13.5px;padding:2px 8px}
+.focus-chips{gap:7px}
+.focus-chips label{font-size:15px;padding:5px 9px}
+.focus-chips input{width:15px;height:15px}
+.progress-box .progress-top{font-size:14px}
+.progress-msg{font-size:14px}
+.progress-errors{font-size:13.5px}
+.check-msg{font-size:14px}
+.check-grid{gap:9px}
+.check-card{font-size:13.5px;padding:8px 9px}
+.check-card .kv{font-size:12px}
+.check-card .retry{font-size:13px;padding:3px 8px}
+.audit-line{font-size:13.5px}
+.ph-title{font-size:17px}
+.ph-eyebrow{font-size:13.5px}
+.legend{font-size:13px}
+.paper-title{font-size:23px}
+.paper-meta{font-size:13.5px}
+.paper pre{font-size:calc(24px * var(--doc-zoom,1));line-height:1.85}
+.findings-headline b{font-size:22px}
+.listcount{font-size:14px}
+.filters button{font-size:14px;padding:6px 10px}
+.doc-zoom button{width:34px;height:32px;font-size:17px}
+.doc-zoom span{min-width:56px;font-size:14px}
+.card header{font-size:14px}
+.card .idx{width:22px;height:22px;font-size:12px}
+.card .rule{font-size:14px}
+.pill{font-size:13px;padding:1px 7px}
+.stamp{font-size:12.5px;padding:2px 9px}
+.card-toggle{font-size:14px;padding:3px 8px}
+.card h3{font-size:28px;line-height:1.35;margin:11px 0 8px}
+.claim{font-size:21px;line-height:1.6}
+blockquote{font-size:23px;line-height:1.7;padding:9px 12px}
+.meta{font-size:15px}
+.basis{font-size:16px}
+.cite-label{font-size:13.5px}
+.cite{font-size:14.5px;padding:3px 9px}
+.cite-note{font-size:13.5px}
+.no-source{font-size:14.5px}
+.vote{font-size:14.5px}
+.vote .who{min-width:56px}
+.reason{font-size:14.5px;margin-left:63px}
+.decision{font-size:15.5px}
+.decision-reason{font-size:14px}
+.errors{font-size:14px}
+.card .fold{margin-top:11px;padding-top:9px}
+.card .fold summary{font-size:16px}
+.fold-hint{font-size:14px}
+.rev-head{font-size:14px}
+.rev-head em{font-size:13px}
+.revision ol{font-size:14.5px}
+.rev-side{font-size:13.5px}
+.rev-meta{font-size:13px}
+.pending{font-size:17px}
+.empty{font-size:18px}
+
+@media (max-width:1500px){
+  .workbench{grid-template-columns:300px minmax(0,1fr) 440px}
+  .brand-desc{display:none}
+}
+@media (max-width:1200px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh}
+  .topbar{position:relative}
+  .dash{grid-template-columns:1fr}
+  .agents{display:none}
+  .workbench{display:flex;flex-direction:column}
+  .rail{border-right:0;border-bottom:1px solid var(--line2);display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;padding:10px 12px 20px}
+  .rail-title{grid-column:1/-1}
+  .rail-block{margin:0}
+  .reader{min-height:70vh}
+  .findings{min-height:70vh;border-left:0;border-top:1px solid var(--line2)}
+  .findings-list{max-height:none;overflow:visible}
+  .document-scroll{max-height:70vh}
+}
+@media (max-width:720px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .app,.topbar,.workbench,.reader,.findings,.rail{width:100%;max-width:100vw}
+  .topbar{padding:0 11px 9px}
+  .brand-title h1{font-size:16px}
+  .brand{min-width:0;flex:1 1 100%}
+  .top-actions{width:100%;margin-left:0;justify-content:flex-start}
+  .top-actions .mode-chip:first-child{display:none}
+  .top-actions .mode-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .contract-row{gap:6px}
+  .contract-name{font-size:13px;flex:1 1 100%}
+  .docmeta,.runmeta{display:none}
+  .hashchip{font-size:9px;max-width:100%}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;overflow:visible;padding:7px 2px 12px}
+  .stat{flex:none;min-width:0;padding:0 3px}
+  .stat:nth-child(n+5){border-top:1px solid var(--line);padding-top:5px;margin-top:4px}
+  .stat-extra{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:5px 3px 0;text-align:center;white-space:normal}
+  .stat .s{display:none}
+  .stat .n{font-size:17px}
+  .flowbar{overflow-x:auto;width:100%}
+  .flow-step{min-width:70px}
+  .rail{display:block}
+  .rail-block{width:100%;max-width:100%}
+  .upload-row{min-width:0}
+  .upload-row input[type=file]{width:100%;max-width:100%}
+  .focus-chips label{max-width:100%}
+  .plan-grid{grid-template-columns:1fr 1fr}
+  .check-grid{grid-template-columns:1fr}
+  .paper{padding:14px 15px 24px 28px}
+  .paper pre{font-size:13px}
+  .findings-list{padding:10px}
+  .filters button{font-size:9px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-row">
+      <div class="seal">审</div>
+      <div class="brand">
+        <div class="brand-title"><h1 title="证据核验切片 · 承包人立场 · 规则先找偏离，双实例核验，确定性加权">建筑合同审查助手</h1></div>
+      </div>
+      <div class="top-actions">
+        <span class="mode-chip" title="RUN-20261127120659-72639496">RUN · 72639496</span>
+        <a class="action-link" href="runs/RUN-20261127120659-72639496/evidence-pack.json" download>下载证据包 JSON</a>
+        <span class="mode-chip">缺口 0 · 限制 0</span>
+      </div>
+    </div>
+    <div class="contract-row">
+      <span class="contract-name" title="合同-GF2017改编-含埋伏.md · 33 条条款 / 12 页 · 10 条命中">合同-GF2017改编-含埋伏.md</span>
+      <span class="hashchip" title="合同内容 sha256 前 12 位">HASH <b>726394960036</b></span>
+    </div>
+    <div class="dash">
+      <div class="stats" title="已投票 9/10">
+        <div class="stat" title="命中：规则层偏离"><b class="n ink">10</b><span class="l">命中</span><span class="s">规则层偏离</span></div>
+        <div class="stat" title="采纳：进入报告"><b class="n red">7</b><span class="l">采纳</span><span class="s">进入报告</span></div>
+        <div class="stat" title="降级：待人工确认"><b class="n amber">1</b><span class="l">降级</span><span class="s">待人工确认</span></div>
+        <div class="stat" title="丢弃：被反方推翻"><b class="n gray">1</b><span class="l">丢弃</span><span class="s">被反方推翻</span></div>
+        
+        <div class="dist">
+          <i class="d-adopt" style="width:70%"></i><i class="d-downgrade" style="width:10%"></i><i class="d-drop" style="width:10%"></i><i class="d-note" style="width:10%"></i>
+        </div>
+      </div>
+      <div class="agents" title="规则层确定性扫描（非模型）；A=1.0 / C=0.3 / D=0；条款派只核对引文定位，反方只拿原文反驳。">
+        <div class="agents-head">双实例合议 · 上下文隔离 <span class="chip-amber">同族双实例，非跨家族</span></div>
+        <div class="agent-row"><span class="agent-name">条款派</span><span class="agent-model">gpt-6.1-terra</span></div>
+        <div class="agent-row"><span class="agent-name opp">反方</span><span class="agent-model">gpt-6.1-terra</span></div>
+        <div class="agents-foot">
+          <span class="thesis">指不回原文的票，权重为 0。</span>
+        </div>
+      </div>
+    </div>
+    <div class="flowbar">
+      <div class="flow-step done" data-step="1"><b>01</b>投料</div>
+      <div class="flow-step done" data-step="2"><b>02</b>选货</div>
+      <div class="flow-step done" data-step="3"><b>03</b>计划</div>
+      <div class="flow-step done" data-step="4"><b>04</b>双票</div>
+      <div class="flow-step done" data-step="5"><b>05</b>出票</div>
+    </div>
+  </header>
+
+  <main class="workbench">
+    <aside class="rail" id="rail">
+      <details class="rail-section" id="supplySection" open>
+        <summary class="rail-title" title="合同先解析，不调用模型；只接 Markdown / 文本">
+          <b>01</b><span>投料口</span>
+        </summary>
+        <section class="rail-block upload-box" id="uploadBox">
+          <div class="plan-head">
+            <strong title="只接 .md / .markdown / .txt，500KB 上限；上传只解析，不调用模型。">上传合同</strong>
+            <span class="plan-status" id="uploadStatus"></span>
+          </div>
+          <div class="upload-row">
+            <input type="file" id="contractFile" accept=".md,.markdown,.txt" disabled>
+            <button id="uploadContract" type="button" disabled>上传并切换</button>
+          </div>
+          <span class="sub" id="uploadMsg"></span>
+        </section>
+      </details>
+
+      <div class="rail-title"><b>02</b><span title="v0.1 · 承包人 · 风险清单；方向只影响规则包和调用数，SKU、立场、依据源固定。">选货</span></div>
+      <section class="rail-block select-box" id="selectBox">
+        <div class="plan-head">
+          <strong title="v0.1 · 承包人 · 风险清单。方向只影响规则包和调用数；SKU、立场、依据源在 v0.1 固定，不做假开关。">审查方向</strong>
+          <span class="plan-status" id="selectStatus"></span>
+        </div>
+        <div class="focus-chips" id="focusChips">
+          <label><input type="checkbox" value="payment" checked disabled> 付款 / 价格</label>
+          <label><input type="checkbox" value="settlement" checked disabled> 结算</label>
+          <label><input type="checkbox" value="schedule" checked disabled> 工期</label>
+          <label><input type="checkbox" value="change" checked disabled> 变更 / 计量</label>
+          <label><input type="checkbox" value="claim" checked disabled> 索赔</label>
+          <label><input type="checkbox" value="warranty" checked disabled> 质保 / 保证金</label>
+          <label><input type="checkbox" value="risk" checked disabled> 不可抗力 / 风险分担</label>
+        </div>
+      </section>
+
+      <div class="rail-title"><b>03</b><span title="先看规则和依据，再确认消费；生成计划不调用模型。">计划</span></div>
+      <section class="rail-block plan-box" id="planBox">
+        <div class="plan-head">
+          <strong title="生成计划只做解析、规则扫描和依据源组装，不调用模型；确认后才会调用模型。">审查计划</strong>
+          <span class="plan-status" id="planStatus">尚未生成</span>
+        </div>
+        <div class="plan-msg" id="planMsg"></div>
+        <div id="planDetail"></div>
+        <div class="plan-actions">
+          <button id="makePlan" type="button" disabled>生成审查计划</button>
+          <button id="confirmReview" class="primary" type="button" disabled>确认并开始审查</button>
+          <span class="sub" id="planHint"></span>
+        </div>
+      </section>
+
+      <div class="rail-title"><b>04</b><span title="双票进度与确定性判决；这里只显示真实进度，不伪造完成状态。">核验</span></div>
+      <section class="rail-block progress-box" id="progressBox">
+        <div class="progress-top"><span id="progressStage">审查进度 · 完成</span><span id="progressCount">9 / 10</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:90%"></div></div>
+        <div class="progress-msg" id="progressMsg">已完成 · 18 次模型调用</div>
+        <ul class="progress-errors" id="progressErrors"></ul>
+      </section>
+
+      <details class="rail-fold" id="diagnostics">
+        <summary title="模型自检与证据审计；模型异常会自动展开。"><span><b>05</b> 工具</span></summary>
+        <div class="rail-fold-body">
+          <section class="rail-block check-box" id="modelCheck">
+            <div class="check-head"><strong>模型自检</strong><button id="runCheck" type="button">测试两个角色</button></div>
+            <div class="check-msg" id="checkMsg">未测试。自检会各发一次模型调用，检查 JSON、证据定位和投票语义。</div>
+            <div class="check-grid" id="checkGrid"></div>
+          </section>
+          <div class="audit-line">证据包 9 条 · 缺口 0 · 限制 0</div>
+        </div>
+      </details>
+    </aside>
+
+    <section class="reader">
+      <div class="pane-head">
+        <div>
+          <div class="ph-title">合同原文</div>
+        </div>
+        <div class="doc-zoom" title="合同原文缩放；不改变右侧高亮偏移">
+          <button id="zoomOut" type="button" aria-label="缩小合同字">−</button>
+          <span id="zoomValue">100%</span>
+          <button id="zoomIn" type="button" aria-label="放大合同字">＋</button>
+        </div>
+        <div class="legend"><span><i class="lg lg-bad"></i>不利</span><span><i class="lg lg-good"></i>有利</span><span><i class="lg lg-ev"></i>条文锚</span></div>
+      </div>
+      <div class="document-scroll">
+        <div class="paper">
+          <div class="paper-head"><span class="paper-title">合同底稿</span></div>
+          <pre># 建设工程施工合同（专用条款）
+
+&gt; 自造样本 · 用于证据核验切片演示 · 非真实合同
+&gt; 基础文本参照《建设工程施工合同（示范文本）》GF-2017-0201，专用条款为虚构改编，内含 10 处埋伏点（见 `埋伏点清单.md`）
+&gt; 立场：承包人（乙方）
+
+<span class="page-mark">【第 1 页】</span>
+
+## 1. 工程概况
+
+1.1 工程名称：临江产业园标准厂房（一期）土建工程。
+1.2 工程地点：临江市江北新区纬三路。
+1.3 工程内容：施工图范围内土建、装饰、给排水及电气安装工程。
+1.4 计划开工日期：2026 年 3 月 1 日；计划竣工日期：2027 年 2 月 28 日；工期总日历天数 365 天。
+
+<span class="page-mark">【第 2 页】</span>
+
+## 2. 合同价格
+
+2.1 本合同为**固定总价合同**，签约合同价为人民币壹亿零贰佰万元整（￥102,000,000.00）。
+2.2 承包人已充分考虑施工期间各类建材的市场风险，**合同履行期内材料价格波动<mark id="m-F-PRICE-01" data-f="F-PRICE-01">一律不予调整</mark>**，亦不因国家政策调整、汇率变动、人工单价上涨等任何因素调整合同价款。
+2.3 除发包人书面指令的工程变更外，承包人不得以任何理由提出价款调整。
+
+<span class="page-mark">【第 3 页】</span>
+
+## 3. 合同价款支付
+
+3.1 预付款：合同签订后 30 日内支付签约合同价的 10%。
+3.2 进度款：按月计量支付，支付比例为已完成工程量的 70%。
+3.3 **发包人在收到建设单位（业主）支付的相应工程款后 30 日内，向承包人支付进度款**；<mark id="m-F-PAY-01" data-f="F-PAY-01">建设单位未支付的部分，发包人不承担支付义务</mark>。
+3.4 竣工结算款：结算审定后 60 日内支付至审定金额的 97%，余款按第 4 条处理。
+
+<span class="page-mark">【第 4 页】</span>
+
+## 4. 质量保证金
+
+4.1 发包人按工程价款结算总额的 **<mark id="m-F-PAY-03" data-f="F-PAY-03">5%</mark>** 预留工程质量保证金。
+4.2 缺陷责任期满后 28 日内，发包人无息返还质量保证金。
+
+<span class="page-mark">【第 5 页】</span>
+
+## 5. 工期与违约责任
+
+5.1 因承包人原因造成工期延误的，每延误一日，承包人向发包人支付签约合同价 **0.5%** 的违约金。
+5.2 前述工期违约金**<mark id="m-F-TIME-02" data-f="F-TIME-02">不设上限</mark>**，直至工程实际竣工之日止。
+
+<span class="page-mark">【第 6 页】</span>
+
+## 6. 工程变更
+
+6.1 承包人收到监理人下达的变更指示后，应在 **28 日内**向监理人提交变更估价申请。
+6.2 监理人应在收到变更估价申请后 14 日内完成审查并报送发包人。
+6.3 <mark id="m-F-CHG-02" data-f="F-CHG-02">发包人应在收到变更估价申请后 14 日内审批完毕</mark>。
+6.4 变更引起的价格调整计入最近一期进度款中支付。
+
+<span class="page-mark">【第 7 页】</span>
+
+## 7. 计量与工程量偏差
+
+7.1 工程量按承包人实际完成且经监理人计量确认的工程量计算。
+7.2 已标价工程量清单中列明的项目，实际工程量与清单工程量的偏差在 **±<mark id="m-F-QTY-01" data-f="F-QTY-01">10%</mark> 以内**的，执行原综合单价，不予调整；超出 ±10% 的部分，仍执行原综合单价。
+
+<span class="page-mark">【第 8 页】</span>
+
+## 8. 不可抗力
+
+8.1 不可抗力事件发生后，**由此造成的工程本身、已运至施工现场的材料设备、承包人施工机械设备的所有损失，以及因不可抗力导致的停工损失，<mark id="m-F-RISK-01" data-f="F-RISK-01">均由承包人自行承担</mark>**。
+8.2 不可抗力影响消除后，承包人应自行组织复工，不得因此提出费用补偿或工期顺延。
+
+<span class="page-mark">【第 9 页】</span>
+
+## 9. 竣工结算与审计
+
+9.1 承包人应在竣工验收合格后 28 日内提交竣工结算文件。
+9.2 发包人委托第三方造价咨询机构进行结算审计。
+9.3 **经审计核减率超过 5% 的，超出部分的审计费用由承包人承担，并<mark id="m-F-SETTLE-01" data-f="F-SETTLE-01">按核减金额的 20%</mark> 向发包人支付违约金。**
+
+<span class="page-mark">【第 10 页】</span>
+
+## 10. 缺陷责任期与保修
+
+10.1 本工程保修期按国家有关规定执行。
+10.2 双方对缺陷责任期的具体期限、起算时点及保修金的返还方式<mark id="m-F-MISS-01" data-f="F-MISS-01">未作约定</mark>。
+
+<span class="page-mark">【第 11 页】</span>
+
+## 11. 索赔
+
+11.1 承包人认为有权得到追加付款或延长工期的，应在知道或应当知道索赔事件发生后 **<mark id="m-F-CLM-01" data-f="F-CLM-01">56 日</mark>内**，向监理人递交索赔意向通知书。
+11.2 承包人未在前述期限内发出索赔意向通知书的，丧失要求追加付款和（或）延长工期的权利。
+11.3 承包人应在发出索赔意向通知书后 28 日内，向监理人正式递交索赔报告。
+
+<span class="page-mark">【第 12 页】</span>
+
+## 12. 争议解决
+
+12.1 因本合同发生的争议，双方应协商解决；协商不成的，提交**发包人所在地**仲裁委员会仲裁。
+12.2 仲裁期间，除争议部分外，双方应继续履行合同。
+</pre>
+        </div>
+      </div>
+    </section>
+
+    <aside class="findings" id="findings">
+      <div class="pane-head">
+        <div class="findings-headline"><b title="已投票 9 / 10；点每条右上角的“展开”查看该条引文、评分与证据链。">发现清单</b></div>
+        <div class="filters">
+          <button data-filter="all" class="on">全部 10</button>
+          <button data-filter="adverse">不利 9</button>
+          <button data-filter="protection">有利 1</button>
+          <button data-filter="adopt">采纳 7</button>
+          <button data-filter="downgrade">降级 1</button>
+        </div>
+      </div>
+      <div class="findings-list">
+        
+      <article class="card adverse adopt" data-dir="adverse" data-decision="adopt" data-f="F-PRICE-01">
+        <header>
+          <span class="idx">1</span>
+          <span class="rule">PRICE-01</span>
+          <span class="pill sev-major">重要</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-adopt">采纳</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>固定总价包死，材料价格一律不调</h3>
+        <div class="card-detail">
+          <p class="claim">合同把材料价格波动、政策调整、汇率与人工上涨风险全部包死，超出合理风险分担范围</p>
+          <blockquote>一律不予调整</blockquote>
+          <p class="meta">得分 1 · 第 2.2 条 · 第 2 页 · offset 416–422</p>
+          <p class="basis">规则基线：GF-2017-0201 专用条款 11.1 应约定价格形式与风险范围</p>
+          
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 1 条文锚 · 修改方向</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 示范文本的价格调整机制；专用条款可另行约定风险范围，示范文本本身不强制">第 11.1 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">示范文本的价格调整机制；专用条款可另行约定风险范围，示范文本本身不强制</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文已在第2.2条第2页偏移416-422处逐字定位，与声称位置一致</div>
+           <div class="vote"><span class="who">反方</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">第2.2条明确约定材料价格波动一律不予调整，并进一步排除国家政策调整、汇率变动及人工单价上涨等因素调整合同价款；第2.3条仅将发包人书面指令的工程变更作为例外。因此，合同确实将所述价格与成本波动风险主要包由承包人承担。</div>
+           <div class="decision adopt">得分 1 · 采纳</div>
+           <div class="decision-reason">加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全</div>
+           </div>
+              <div class="revision">
+    <div class="rev-head"><span>SKU-R2 · 修改方向</span><em>方向级，不生成完整条款</em></div>
+    <ol><li>把原条款中的责任边界改写成可测量、可执行的条件，而不是笼统表述。</li><li>补充与示范文本或法规一致的时限、计价或救济机制，并写明逾期后果。</li><li>同步检查配套条款，避免只改单条造成前后矛盾。</li></ol>
+    <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 示范文本的价格调整机制；专用条款可另行约定风险范围，示范文本本身不强制">第 11.1 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">示范文本的价格调整机制；专用条款可另行约定风险范围，示范文本本身不强制</span></div>
+    <p class="rev-side"><strong>副作用：</strong>该规则暂无专用模板；需要人工确认修改方向是否适用于本项目。</p>
+    <p class="rev-meta">需人工复核 · 生成器 deterministic:revision-template-v1</p>
+  </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card adverse adopt" data-dir="adverse" data-decision="adopt" data-f="F-PAY-01">
+        <header>
+          <span class="idx">2</span>
+          <span class="rule">PAY-01</span>
+          <span class="pill sev-critical">严重</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-adopt">采纳</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>背靠背付款</h3>
+        <div class="card-detail">
+          <p class="claim">发包人以收到建设单位付款为前提付款，业主未付则发包人不承担支付义务（背靠背条款）</p>
+          <blockquote>建设单位未支付的部分，发包人不承担支付义务</blockquote>
+          <p class="meta">得分 1 · 第 3.3 条 · 第 3 页 · offset 634–655</p>
+          <p class="basis">规则基线：最高法批复（大型企业 vs 中小企业）+ 保障中小企业款项支付条例</p>
+          
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 2 条文锚 · 修改方向</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-mandatory" href="https://www.gov.cn/zhengce/zhengceku/202503/content_7015405.htm" target="_blank" rel="noreferrer" title="保障中小企业款项支付条例（第九条） 2025修订版 · 生效 2025-06-01 · 强制 · 前提：承包人为中小企业、发包人为大型企业或机关事业单位；大型企业不得以第三方付款为付款条件">第 9 条 · 保障中小企业款项支付条例（第九条）</a><a class="cite tier-mandatory" href="https://www.court.gov.cn/zixun/xiangqing/441281.html" target="_blank" rel="noreferrer" title="最高人民法院关于大型企业与中小企业约定以第三方支付款项为付款前提条款效力问题的批复 2024版 · 生效 2024-08-27 · 强制 · 背靠背条款在大型企业与中小企业之间可被认定无效">第 1 条 · 最高人民法院关于大型企业与中小企业约定以第三方支付款项为付款前提条款效力问题的批复</a><span class="cite-note">前提：承包人为中小企业、发包人为大型企业或机关事业单位；大型企业不得以第三方付款为付款条件</span><span class="cite-note">背靠背条款在大型企业与中小企业之间可被认定无效</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文可在第3.3条原文中逐字定位，且页码与偏移一致。</div>
+           <div class="vote"><span class="who">反方</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">条款明确约定建设单位未支付的部分，发包人不承担支付义务，直接形成以业主付款为条件的背靠背付款风险。</div>
+           <div class="decision adopt">得分 1 · 采纳</div>
+           <div class="decision-reason">加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全</div>
+           </div>
+              <div class="revision">
+    <div class="rev-head"><span>SKU-R2 · 修改方向</span><em>方向级，不生成完整条款</em></div>
+    <ol><li>删除“以收到建设单位付款为前提”的表述，改为发包人按合同节点直接付款。</li><li>如果保留背靠背安排，明确发包人收到第三方款项后的最长付款期限和逾期利息。</li><li>把发包人的付款义务与承包人的催收义务分开，避免承包人承担第三方信用风险。</li></ol>
+    <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-mandatory" href="https://www.gov.cn/zhengce/zhengceku/202503/content_7015405.htm" target="_blank" rel="noreferrer" title="保障中小企业款项支付条例（第九条） 2025修订版 · 生效 2025-06-01 · 强制 · 前提：承包人为中小企业、发包人为大型企业或机关事业单位；大型企业不得以第三方付款为付款条件">第 9 条 · 保障中小企业款项支付条例（第九条）</a><a class="cite tier-mandatory" href="https://www.court.gov.cn/zixun/xiangqing/441281.html" target="_blank" rel="noreferrer" title="最高人民法院关于大型企业与中小企业约定以第三方支付款项为付款前提条款效力问题的批复 2024版 · 生效 2024-08-27 · 强制 · 背靠背条款在大型企业与中小企业之间可被认定无效">第 1 条 · 最高人民法院关于大型企业与中小企业约定以第三方支付款项为付款前提条款效力问题的批复</a><span class="cite-note">前提：承包人为中小企业、发包人为大型企业或机关事业单位；大型企业不得以第三方付款为付款条件</span><span class="cite-note">背靠背条款在大型企业与中小企业之间可被认定无效</span></div>
+    <p class="rev-side"><strong>副作用：</strong>发包人可能要求提高合同价或增加担保。；直接引用最高法批复前，要确认承包人属于中小企业、发包人属于大型企业或机关事业单位。</p>
+    <p class="rev-meta">需人工复核 · 生成器 deterministic:revision-template-v1</p>
+  </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card adverse adopt" data-dir="adverse" data-decision="adopt" data-f="F-PAY-03">
+        <header>
+          <span class="idx">3</span>
+          <span class="rule">PAY-03</span>
+          <span class="pill sev-critical">严重</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-adopt">采纳</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>质量保证金比例超限</h3>
+        <div class="card-detail">
+          <p class="claim">质量保证金预留比例 5%，超过 3% 的上限</p>
+          <blockquote>5%</blockquote>
+          <p class="meta">得分 1 · 第 4.1 条 · 第 4 页 · offset 746–748</p>
+          <p class="basis">规则基线：建质〔2017〕138 号、GF-2017-0201 第 15.3 条</p>
+          
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 1 条文锚 · 修改方向</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-mandatory" href="https://www.gov.cn/gongbao/content/2017/content_5244884.htm" target="_blank" rel="noreferrer" title="建设工程质量保证金管理办法 2017版 · 生效 2017-07-01 · 强制 · 质保金总预留比例上限">第 7 条 · 建设工程质量保证金管理办法</a><span class="cite-note">质保金总预留比例上限</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文可在第4条原文中逐字定位，页码与偏移一致。</div>
+           <div class="vote"><span class="who">反方</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">原文明确约定按工程价款结算总额的5%预留质量保证金，支持“比例为5%”这一事实，无法用原文推翻其超过3%上限的风险主张。</div>
+           <div class="decision adopt">得分 1 · 采纳</div>
+           <div class="decision-reason">加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全</div>
+           </div>
+              <div class="revision">
+    <div class="rev-head"><span>SKU-R2 · 修改方向</span><em>方向级，不生成完整条款</em></div>
+    <ol><li>将质量保证金总预留比例降到不超过 3%，并写明计算基数。</li><li>明确缺陷责任期届满后的返还节点、申请材料和逾期返还责任。</li><li>允许以银行保函或工程质量保险替代现金预留，减少现金流占用。</li></ol>
+    <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-mandatory" href="https://www.gov.cn/gongbao/content/2017/content_5244884.htm" target="_blank" rel="noreferrer" title="建设工程质量保证金管理办法 2017版 · 生效 2017-07-01 · 强制 · 质保金总预留比例上限">第 7 条 · 建设工程质量保证金管理办法</a><span class="cite-note">质保金总预留比例上限</span></div>
+    <p class="rev-side"><strong>副作用：</strong>比例下调可能提高发包人的履约担忧，需要同步约定保修责任。</p>
+    <p class="rev-meta">需人工复核 · 生成器 deterministic:revision-template-v1</p>
+  </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card adverse adopt" data-dir="adverse" data-decision="adopt" data-f="F-TIME-02">
+        <header>
+          <span class="idx">4</span>
+          <span class="rule">TIME-02</span>
+          <span class="pill sev-major">重要</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-adopt">采纳</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>工期违约金无上限</h3>
+        <div class="card-detail">
+          <p class="claim">工期违约金按日 0.5% 计且不设上限，与损失相当原则不符</p>
+          <blockquote>不设上限</blockquote>
+          <p class="meta">得分 1 · 第 5.2 条 · 第 5 页 · offset 886–890</p>
+          <p class="basis">规则基线：民法典第 585 条；实务惯例封顶于合同价 5%–10%</p>
+          
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 1 条文锚 · 修改方向</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-mandatory" href="https://www.moj.gov.cn/pub/sfbgw/zwgkztzl/2025nianzhuanti/2025mfdxcy/2025mfdxcy_mfdql/202505/t20250507_518708.html" target="_blank" rel="noreferrer" title="中华人民共和国民法典（第五百八十五条） 2020版 · 生效 2021-01-01 · 强制 · 违约金过分高于损失时可请求酌减">第 585 条 · 中华人民共和国民法典（第五百八十五条）</a><span class="cite-note">违约金过分高于损失时可请求酌减</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文可在指定条款原文中逐字定位，且页码与偏移一致。</div>
+           <div class="vote"><span class="who">反方</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">原文明确约定工期违约金不设上限，并持续至工程实际竣工之日；结合5.1约定的每日按签约合同价0.5%计收，支持该条款存在工期违约金无上限的风险主张。</div>
+           <div class="decision adopt">得分 1 · 采纳</div>
+           <div class="decision-reason">加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全</div>
+           </div>
+              <div class="revision">
+    <div class="rev-head"><span>SKU-R2 · 修改方向</span><em>方向级，不生成完整条款</em></div>
+    <ol><li>工期违约金按日费率保留，但设置累计上限（如合同价的 5%–10%），超过部分不再计取。</li><li>区分承包人原因、发包人原因和不可抗力造成的工期延误，分别约定顺延和费用。</li><li>增加违约金与实际损失关系的复核机制，避免约定明显过高后被请求调减。</li></ol>
+    <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-mandatory" href="https://www.moj.gov.cn/pub/sfbgw/zwgkztzl/2025nianzhuanti/2025mfdxcy/2025mfdxcy_mfdql/202505/t20250507_518708.html" target="_blank" rel="noreferrer" title="中华人民共和国民法典（第五百八十五条） 2020版 · 生效 2021-01-01 · 强制 · 违约金过分高于损失时可请求酌减">第 585 条 · 中华人民共和国民法典（第五百八十五条）</a><span class="cite-note">违约金过分高于损失时可请求酌减</span></div>
+    <p class="rev-side"><strong>副作用：</strong>设置上限会降低对承包人的约束，发包人可能要求其他履约保障。</p>
+    <p class="rev-meta">需人工复核 · 生成器 deterministic:revision-template-v1</p>
+  </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card adverse drop" data-dir="adverse" data-decision="drop" data-f="F-CHG-02">
+        <header>
+          <span class="idx">5</span>
+          <span class="rule">CHG-02</span>
+          <span class="pill sev-major">重要</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-drop">丢弃</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>变更估价缺少逾期视为认可</h3>
+        <div class="card-detail">
+          <p class="claim">变更估价审批未约定&quot;发包人逾期未批视为认可&quot;，审批可被无限拖延</p>
+          <blockquote>发包人应在收到变更估价申请后 14 日内审批完毕</blockquote>
+          <p class="meta">得分 0 · 第 6.3 条 · 第 6 页 · offset 1015–1039</p>
+          <p class="basis">规则基线：GF-2017-0201 第 10.4.2 条默示认可机制</p>
+          <p class="decision-reason card-reason">加权得分 0.000 &lt; 0.2，丢弃</p>
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 1 条文锚</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 示范文本的变更估价默示认可机制；本样本只写14日审批，没有约定逾期后果">第 10.4.2 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">示范文本的变更估价默示认可机制；本样本只写14日审批，没有约定逾期后果</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文可在第6.3条逐字定位，页码及偏移与声称位置一致。</div>
+           <div class="vote"><span class="who">反方</span><span class="num neg">-1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">第6.3条明确规定发包人应在收到变更估价申请后14日内审批完毕，审批期限已经受到明确限制，因此不能据此认定审批可被无限拖延。</div>
+           <div class="decision drop">得分 0 · 丢弃</div>
+           <div class="decision-reason">加权得分 0.000 &lt; 0.2，丢弃</div>
+           </div>
+              
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card adverse adopt" data-dir="adverse" data-decision="adopt" data-f="F-QTY-01">
+        <header>
+          <span class="idx">6</span>
+          <span class="rule">QTY-01</span>
+          <span class="pill sev-major">重要</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-adopt">采纳</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>工程量偏差调价区间被压窄</h3>
+        <div class="card-detail">
+          <p class="claim">工程量偏差调价区间收缩至 ±10%，超出部分仍按原单价，缺少示范文本要求的清单偏差修正机制</p>
+          <blockquote>10%</blockquote>
+          <p class="meta">得分 1 · 第 7.2 条 · 第 7 页 · offset 1164–1167</p>
+          <p class="basis">规则基线：GF-2017-0201 第 1.13 条（工程量清单偏差超出约定范围应修正并调价）；15% 仅是产品参考阈值，来自第 10.4.1 条变更工程量规则，不直接适用于本样本</p>
+          
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 1 条文锚 · 修改方向</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 示范文本要求偏差超出专用条款约定范围时修正清单并调价；本样本专用条款把超出±10%部分仍按原单价，属于压窄调价区间">第 1.13 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">示范文本要求偏差超出专用条款约定范围时修正清单并调价；本样本专用条款把超出±10%部分仍按原单价，属于压窄调价区间</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文可在第7条原文中逐字定位，页码与偏移一致。</div>
+           <div class="vote"><span class="who">反方</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">原文明确将工程量偏差调价规则限定为±10%以内及超出部分均执行原综合单价，未规定超出部分修正并调价，因此该风险主张成立。</div>
+           <div class="decision adopt">得分 1 · 采纳</div>
+           <div class="decision-reason">加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全</div>
+           </div>
+              <div class="revision">
+    <div class="rev-head"><span>SKU-R2 · 修改方向</span><em>方向级，不生成完整条款</em></div>
+    <ol><li>按 GF-2017-0201 第 1.13 条建立清单偏差修正机制：超出专用条款约定范围时调整综合单价。</li><li>把 ±10% 阈值、调整公式、计量周期和争议处理写成可计算规则，不只写“按原单价”。</li><li>约定发包人或监理逾期核对工程量的后果，避免计量争议拖到结算。</li></ol>
+    <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 示范文本要求偏差超出专用条款约定范围时修正清单并调价；本样本专用条款把超出±10%部分仍按原单价，属于压窄调价区间">第 1.13 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">示范文本要求偏差超出专用条款约定范围时修正清单并调价；本样本专用条款把超出±10%部分仍按原单价，属于压窄调价区间</span></div>
+    <p class="rev-side"><strong>副作用：</strong>调整单价可能增加发包人成本；需要明确基准价和风险范围。</p>
+    <p class="rev-meta">需人工复核 · 生成器 deterministic:revision-template-v1</p>
+  </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card adverse adopt" data-dir="adverse" data-decision="adopt" data-f="F-RISK-01">
+        <header>
+          <span class="idx">7</span>
+          <span class="rule">RISK-01</span>
+          <span class="pill sev-critical">严重</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-adopt">采纳</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>不可抗力损失全部由承包人承担</h3>
+        <div class="card-detail">
+          <p class="claim">不可抗力造成的工程、材料设备、机械损失与停工损失全部由承包人承担，且不得索赔工期</p>
+          <blockquote>均由承包人自行承担</blockquote>
+          <p class="meta">得分 1 · 第 8.1 条 · 第 8 页 · offset 1300–1309</p>
+          <p class="basis">规则基线：GF-2017-0201 第 17.3 条（不可抗力损失由双方按规则分担）</p>
+          
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 2 条文锚 · 修改方向</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 永久工程、现场材料设备及第三人损失由发包人承担，不是全部由承包人承担">第 17.3 条 · 建设工程施工合同（示范文本）</a><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 不可抗力导致工期延误应顺延，停工费用合理分担，工人工资由发包人承担">第 17.3 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">永久工程、现场材料设备及第三人损失由发包人承担，不是全部由承包人承担</span><span class="cite-note">不可抗力导致工期延误应顺延，停工费用合理分担，工人工资由发包人承担</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文可在第8条原文中逐字定位，页码与偏移一致。</div>
+           <div class="vote"><span class="who">反方</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">第8.1条明确将不可抗力造成的工程、现场材料设备、施工机械设备损失及停工损失全部由承包人承担；第8.2条另规定承包人不得因此提出费用补偿或工期顺延。</div>
+           <div class="decision adopt">得分 1 · 采纳</div>
+           <div class="decision-reason">加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全</div>
+           </div>
+              <div class="revision">
+    <div class="rev-head"><span>SKU-R2 · 修改方向</span><em>方向级，不生成完整条款</em></div>
+    <ol><li>按 GF-2017-0201 第 17.3.2 条重写损失分担：永久工程、现场材料设备及第三人损失由发包人承担，承包人施工设备由承包人承担。</li><li>明确不可抗力导致工期延误应当顺延，停工费用由双方合理分担，停工期间必须支付的工人工资由发包人承担。</li><li>删除“不得提出费用补偿或工期顺延”的绝对表述，并补充通知、证据、减损和迟延履行不免责的机制。</li></ol>
+    <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 永久工程、现场材料设备及第三人损失由发包人承担，不是全部由承包人承担">第 17.3 条 · 建设工程施工合同（示范文本）</a><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 不可抗力导致工期延误应顺延，停工费用合理分担，工人工资由发包人承担">第 17.3 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">永久工程、现场材料设备及第三人损失由发包人承担，不是全部由承包人承担</span><span class="cite-note">不可抗力导致工期延误应顺延，停工费用合理分担，工人工资由发包人承担</span></div>
+    <p class="rev-side"><strong>副作用：</strong>发包人可能要求承包人投保或设置费用上限，需要结合项目风险水平单独谈判。；不可抗力与异常恶劣气候、不利物质条件边界不同，修改时要避免把三者混为一条。</p>
+    <p class="rev-meta">需人工复核 · 生成器 deterministic:revision-template-v1</p>
+  </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card adverse downgrade" data-dir="adverse" data-decision="downgrade" data-f="F-SETTLE-01">
+        <header>
+          <span class="idx">8</span>
+          <span class="rule">SETTLE-01</span>
+          <span class="pill sev-minor">提示</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-downgrade">降级</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>核减率罚则</h3>
+        <div class="card-detail">
+          <p class="claim">核减率超 5% 即承担审计费并按核减额 20% 支付违约金，比例偏高可主张调整</p>
+          <blockquote>按核减金额的 20%</blockquote>
+          <p class="meta">得分 1 · 第 9.3 条 · 第 9 页 · offset 1475–1485</p>
+          <p class="basis">规则基线：司法实践一般认可限制高估冒算条款，但比例过高可请求调整</p>
+          <p class="decision-reason card-reason">只有行业惯例依据，不能 adopt，降级为待人工确认</p>
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 1 条文锚</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-industry" href="https://bj1zy.bjcourt.gov.cn/article/detail/2026/06/id/9335302.shtml" target="_blank" rel="noreferrer" title="建设工程施工合同中的“隐形陷阱”与维权指南（“高估冒算”条款部分） 2026-05-31 · 生效 2026-05-31 · 行业 · 司法实践说明：限制高估冒算条款原则上有效，但过高违约金可请求调减；这不是 20% 上限的强制规定，不能单独支撑 adopt">第 2.3 条 · 建设工程施工合同中的“隐形陷阱”与维权指南（“高估冒算”条款部分）</a><span class="cite-note">司法实践说明：限制高估冒算条款原则上有效，但过高违约金可请求调减；这不是 20% 上限的强制规定，不能单独支撑 adopt</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文可在第9.3条原文中逐字定位，页码与偏移一致。</div>
+           <div class="vote"><span class="who">反方</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">原文明确约定核减率超过5%时，超出部分的审计费用由承包人承担，并按核减金额的20%支付违约金，直接支持该风险主张。</div>
+           <div class="decision downgrade">得分 1 · 降级</div>
+           <div class="decision-reason">只有行业惯例依据，不能 adopt，降级为待人工确认</div>
+           </div>
+              
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card adverse adopt" data-dir="adverse" data-decision="adopt" data-f="F-MISS-01">
+        <header>
+          <span class="idx">9</span>
+          <span class="rule">MISS-01</span>
+          <span class="pill sev-major">重要</span>
+          <span class="pill dir-adverse">不利</span>
+          <span class="stamp st-adopt">采纳</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>缺陷责任期约定缺失</h3>
+        <div class="card-detail">
+          <p class="claim">缺陷责任期的期限、起算时点与质保金返还方式均未约定，质保金返还没有依据</p>
+          <blockquote>未作约定</blockquote>
+          <p class="meta">得分 1 · 第 10.2 条 · 第 10 页 · offset 1581–1585</p>
+          <p class="basis">规则基线：GF-2017-0201 第 15.2 / 15.3 条</p>
+          
+          
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">双票 · 2 条文锚 · 修改方向</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 缺陷责任期必须约定具体期限，且最长不超过24个月">第 15.2 条 · 建设工程施工合同（示范文本）</a><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 缺陷责任期届满后质保金的返还节点；本样本未约定返还方式">第 15.3.3 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">缺陷责任期必须约定具体期限，且最长不超过24个月</span><span class="cite-note">缺陷责任期届满后质保金的返还节点；本样本未约定返还方式</span></div>
+              <div class="votes"><div class="vote"><span class="who">条款派</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">引文可在第10条原文中逐字定位，页码与偏移一致。</div>
+           <div class="vote"><span class="who">反方</span><span class="num pos">+1</span><span class="grade">A 级 · 权重 1</span></div>
+    <div class="reason">条款明确说明缺陷责任期的具体期限、起算时点及保修金返还方式均未作约定，未提供质保金返还依据；原文未显示这些事项由发包人承担或另有明确约定。</div>
+           <div class="decision adopt">得分 1 · 采纳</div>
+           <div class="decision-reason">加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全</div>
+           </div>
+              <div class="revision">
+    <div class="rev-head"><span>SKU-R2 · 修改方向</span><em>方向级，不生成完整条款</em></div>
+    <ol><li>在专用合同条款写明缺陷责任期的具体期限，最长不超过 24 个月，并明确自工程通过竣工验收之日起计算。</li><li>补充缺陷责任期届满后的质保金返还程序：承包人申请、发包人 14 天内核实并返还，逾期承担违约责任。</li><li>区分承包人原因、他人原因造成缺陷的维修费用与质保金扣除，避免把非承包人责任也扣到保证金里。</li></ol>
+    <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 缺陷责任期必须约定具体期限，且最长不超过24个月">第 15.2 条 · 建设工程施工合同（示范文本）</a><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 缺陷责任期届满后质保金的返还节点；本样本未约定返还方式">第 15.3.3 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">缺陷责任期必须约定具体期限，且最长不超过24个月</span><span class="cite-note">缺陷责任期届满后质保金的返还节点；本样本未约定返还方式</span></div>
+    <p class="rev-side"><strong>副作用：</strong>明确返还节点会压缩发包人占用质保金的空间，可能换来更严格的保修责任或保函要求。；缺陷责任期与保修期是两个期限，修改时不要把两者的起算点和长度混在一起。</p>
+    <p class="rev-meta">需人工复核 · 生成器 deterministic:revision-template-v1</p>
+  </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="card protection protection" data-dir="protection" data-decision="protection" data-f="F-CLM-01">
+        <header>
+          <span class="idx">10</span>
+          <span class="rule">CLM-01</span>
+          <span class="pill sev-minor">提示</span>
+          <span class="pill dir-protection">有利</span>
+          <span class="stamp st-protection">保护性条款</span>
+          <button class="card-toggle" type="button" aria-expanded="false" title="展开这条发现的详情">展开 ＋</button>
+        </header>
+        <h3>索赔意向通知期限偏离</h3>
+        <div class="card-detail">
+          <p class="claim">索赔意向通知期限为 56 日（示范文本 28 日），期限放宽对承包人有利，不构成风险</p>
+          <blockquote>56 日</blockquote>
+          <p class="meta">第 11.1 条 · 第 11 页 · offset 1653–1657</p>
+          <p class="basis">规则基线：GF-2017-0201 第 19.1 条（28 天）</p>
+          
+          <p class="pending">反向条款：规则判定有利，不进入投票</p>
+          <details class="fold">
+            <summary><span>证据链</span><span class="fold-hint">未投票 · 1 条文锚</span></summary>
+            <div class="fold-body">
+              <div class="citations"><span class="cite-label">条文锚</span><a class="cite tier-demonstration" href="https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8" target="_blank" rel="noreferrer" title="建设工程施工合同（示范文本） 2017版 · 生效 2017-10-01 · 示范 · 示范文本的索赔意向通知期限基准">第 19.1 条 · 建设工程施工合同（示范文本）</a><span class="cite-note">示范文本的索赔意向通知期限基准</span></div>
+              <div class="votes"></div>
+              
+            </div>
+          </details>
+        </div>
+      </article>
+      </div>
+    </aside>
+  </main>
+</div>
+<script type="application/json" id="payload">{"file":"合同-GF2017改编-含埋伏.md","hash":"726394960036c5682a37a03911e5ec93b89f2b1a6a2bacb47b41cd10b5c5423e","raw":"# 建设工程施工合同（专用条款）\n\n> 自造样本 · 用于证据核验切片演示 · 非真实合同\n> 基础文本参照《建设工程施工合同（示范文本）》GF-2017-0201，专用条款为虚构改编，内含 10 处埋伏点（见 `埋伏点清单.md`）\n> 立场：承包人（乙方）\n\n【第 1 页】\n\n## 1. 工程概况\n\n1.1 工程名称：临江产业园标准厂房（一期）土建工程。\n1.2 工程地点：临江市江北新区纬三路。\n1.3 工程内容：施工图范围内土建、装饰、给排水及电气安装工程。\n1.4 计划开工日期：2026 年 3 月 1 日；计划竣工日期：2027 年 2 月 28 日；工期总日历天数 365 天。\n\n【第 2 页】\n\n## 2. 合同价格\n\n2.1 本合同为**固定总价合同**，签约合同价为人民币壹亿零贰佰万元整（￥102,000,000.00）。\n2.2 承包人已充分考虑施工期间各类建材的市场风险，**合同履行期内材料价格波动一律不予调整**，亦不因国家政策调整、汇率变动、人工单价上涨等任何因素调整合同价款。\n2.3 除发包人书面指令的工程变更外，承包人不得以任何理由提出价款调整。\n\n【第 3 页】\n\n## 3. 合同价款支付\n\n3.1 预付款：合同签订后 30 日内支付签约合同价的 10%。\n3.2 进度款：按月计量支付，支付比例为已完成工程量的 70%。\n3.3 **发包人在收到建设单位（业主）支付的相应工程款后 30 日内，向承包人支付进度款**；建设单位未支付的部分，发包人不承担支付义务。\n3.4 竣工结算款：结算审定后 60 日内支付至审定金额的 97%，余款按第 4 条处理。\n\n【第 4 页】\n\n## 4. 质量保证金\n\n4.1 发包人按工程价款结算总额的 **5%** 预留工程质量保证金。\n4.2 缺陷责任期满后 28 日内，发包人无息返还质量保证金。\n\n【第 5 页】\n\n## 5. 工期与违约责任\n\n5.1 因承包人原因造成工期延误的，每延误一日，承包人向发包人支付签约合同价 **0.5%** 的违约金。\n5.2 前述工期违约金**不设上限**，直至工程实际竣工之日止。\n\n【第 6 页】\n\n## 6. 工程变更\n\n6.1 承包人收到监理人下达的变更指示后，应在 **28 日内**向监理人提交变更估价申请。\n6.2 监理人应在收到变更估价申请后 14 日内完成审查并报送发包人。\n6.3 发包人应在收到变更估价申请后 14 日内审批完毕。\n6.4 变更引起的价格调整计入最近一期进度款中支付。\n\n【第 7 页】\n\n## 7. 计量与工程量偏差\n\n7.1 工程量按承包人实际完成且经监理人计量确认的工程量计算。\n7.2 已标价工程量清单中列明的项目，实际工程量与清单工程量的偏差在 **±10% 以内**的，执行原综合单价，不予调整；超出 ±10% 的部分，仍执行原综合单价。\n\n【第 8 页】\n\n## 8. 不可抗力\n\n8.1 不可抗力事件发生后，**由此造成的工程本身、已运至施工现场的材料设备、承包人施工机械设备的所有损失，以及因不可抗力导致的停工损失，均由承包人自行承担**。\n8.2 不可抗力影响消除后，承包人应自行组织复工，不得因此提出费用补偿或工期顺延。\n\n【第 9 页】\n\n## 9. 竣工结算与审计\n\n9.1 承包人应在竣工验收合格后 28 日内提交竣工结算文件。\n9.2 发包人委托第三方造价咨询机构进行结算审计。\n9.3 **经审计核减率超过 5% 的，超出部分的审计费用由承包人承担，并按核减金额的 20% 向发包人支付违约金。**\n\n【第 10 页】\n\n## 10. 缺陷责任期与保修\n\n10.1 本工程保修期按国家有关规定执行。\n10.2 双方对缺陷责任期的具体期限、起算时点及保修金的返还方式未作约定。\n\n【第 11 页】\n\n## 11. 索赔\n\n11.1 承包人认为有权得到追加付款或延长工期的，应在知道或应当知道索赔事件发生后 **56 日内**，向监理人递交索赔意向通知书。\n11.2 承包人未在前述期限内发出索赔意向通知书的，丧失要求追加付款和（或）延长工期的权利。\n11.3 承包人应在发出索赔意向通知书后 28 日内，向监理人正式递交索赔报告。\n\n【第 12 页】\n\n## 12. 争议解决\n\n12.1 因本合同发生的争议，双方应协商解决；协商不成的，提交**发包人所在地**仲裁委员会仲裁。\n12.2 仲裁期间，除争议部分外，双方应继续履行合同。\n","pages":[{"page":1,"startOffset":140,"endOffset":308},{"page":2,"startOffset":308,"endOffset":505},{"page":3,"startOffset":505,"endOffset":712},{"page":4,"startOffset":712,"endOffset":803},{"page":5,"startOffset":803,"endOffset":915},{"page":6,"startOffset":915,"endOffset":1077},{"page":7,"startOffset":1077,"endOffset":1218},{"page":8,"startOffset":1218,"endOffset":1364},{"page":9,"startOffset":1364,"endOffset":1509},{"page":10,"startOffset":1509,"endOffset":1597},{"page":11,"startOffset":1597,"endOffset":1774},{"page":12,"startOffset":1774,"endOffset":1866}],"clauses":[{"no":"1.1","page":1,"startOffset":153,"endOffset":180},{"no":"1.2","page":1,"startOffset":181,"endOffset":201},{"no":"1.3","page":1,"startOffset":202,"endOffset":234},{"no":"1.4","page":1,"startOffset":235,"endOffset":298},{"no":"2.1","page":2,"startOffset":321,"endOffset":375},{"no":"2.2","page":2,"startOffset":376,"endOffset":458},{"no":"2.3","page":2,"startOffset":459,"endOffset":495},{"no":"3.1","page":3,"startOffset":520,"endOffset":552},{"no":"3.2","page":3,"startOffset":553,"endOffset":585},{"no":"3.3","page":3,"startOffset":586,"endOffset":656},{"no":"3.4","page":3,"startOffset":657,"endOffset":702},{"no":"4.1","page":4,"startOffset":726,"endOffset":761},{"no":"4.2","page":4,"startOffset":762,"endOffset":793},{"no":"5.1","page":5,"startOffset":819,"endOffset":872},{"no":"5.2","page":5,"startOffset":873,"endOffset":905},{"no":"6.1","page":6,"startOffset":928,"endOffset":974},{"no":"6.2","page":6,"startOffset":975,"endOffset":1010},{"no":"6.3","page":6,"startOffset":1011,"endOffset":1040},{"no":"6.4","page":6,"startOffset":1041,"endOffset":1067},{"no":"7.1","page":7,"startOffset":1094,"endOffset":1125},{"no":"7.2","page":7,"startOffset":1126,"endOffset":1208},{"no":"8.1","page":8,"startOffset":1231,"endOffset":1312},{"no":"8.2","page":8,"startOffset":1313,"endOffset":1354},{"no":"9.1","page":9,"startOffset":1380,"endOffset":1411},{"no":"9.2","page":9,"startOffset":1412,"endOffset":1437},{"no":"9.3","page":9,"startOffset":1438,"endOffset":1498},{"no":"10.1","page":10,"startOffset":1527,"endOffset":1548},{"no":"10.2","page":10,"startOffset":1549,"endOffset":1586},{"no":"11.1","page":11,"startOffset":1609,"endOffset":1675},{"no":"11.2","page":11,"startOffset":1676,"endOffset":1722},{"no":"11.3","page":11,"startOffset":1723,"endOffset":1763},{"no":"12.1","page":12,"startOffset":1788,"endOffset":1837},{"no":"12.2","page":12,"startOffset":1838,"endOffset":1865}],"findings":[{"id":"F-PRICE-01","ruleId":"PRICE-01","title":"固定总价包死，材料价格一律不调","claim":"合同把材料价格波动、政策调整、汇率与人工上涨风险全部包死，超出合理风险分担范围","baselineRef":"GF-2017-0201 专用条款 11.1 应约定价格形式与风险范围","severity":"major","direction":"adverse","page":2,"clauseNo":"2.2","startOffset":416,"endOffset":422,"quote":"一律不予调整","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"11.1","quote":"市场价格波动超过合同当事人约定的范围，合同价格应当调整","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"示范文本的价格调整机制；专用条款可另行约定风险范围，示范文本本身不强制","title":"建设工程施工合同（示范文本）"}],"revision":{"id":"REV-F-PRICE-01","directions":["把原条款中的责任边界改写成可测量、可执行的条件，而不是笼统表述。","补充与示范文本或法规一致的时限、计价或救济机制，并写明逾期后果。","同步检查配套条款，避免只改单条造成前后矛盾。"],"sideEffects":["该规则暂无专用模板；需要人工确认修改方向是否适用于本项目。"],"requiresHumanReview":true,"model":"deterministic:revision-template-v1","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"11.1","quote":"市场价格波动超过合同当事人约定的范围，合同价格应当调整","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"示范文本的价格调整机制；专用条款可另行约定风险范围，示范文本本身不强制","title":"建设工程施工合同（示范文本）"}]},"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文已在第2.2条第2页偏移416-422处逐字定位，与声称位置一致","quote":"一律不予调整"},"devilVote":{"vote":1,"grade":"A","weight":1,"reason":"第2.2条明确约定材料价格波动一律不予调整，并进一步排除国家政策调整、汇率变动及人工单价上涨等因素调整合同价款；第2.3条仅将发包人书面指令的工程变更作为例外。因此，合同确实将所述价格与成本波动风险主要包由承包人承担。","quote":"合同履行期内材料价格波动一律不予调整"},"score":1,"decision":"adopt","decisionReason":"加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全","hallucinations":0,"errors":[]}},{"id":"F-PAY-01","ruleId":"PAY-01","title":"背靠背付款","claim":"发包人以收到建设单位付款为前提付款，业主未付则发包人不承担支付义务（背靠背条款）","baselineRef":"最高法批复（大型企业 vs 中小企业）+ 保障中小企业款项支付条例","severity":"critical","direction":"adverse","page":3,"clauseNo":"3.3","startOffset":634,"endOffset":655,"quote":"建设单位未支付的部分，发包人不承担支付义务","sourceCitations":[{"sourceId":"SRC-SME-PAY-2025","articleNo":"9","quote":"不得约定以收到第三方付款作为向中小企业支付款项的条件或者按照第三方付款进度比例支付中小企业款项","url":"https://www.gov.cn/zhengce/zhengceku/202503/content_7015405.htm","tier":"mandatory","version":"2025修订版","effectiveFrom":"2025-06-01","note":"前提：承包人为中小企业、发包人为大型企业或机关事业单位；大型企业不得以第三方付款为付款条件","title":"保障中小企业款项支付条例（第九条）"},{"sourceId":"SRC-SPC-2024-11","articleNo":"1","quote":"大型企业在建设工程施工、采购货物或者服务过程中，与中小企业约定以收到第三方向其支付的款项为付款前提的","url":"https://www.court.gov.cn/zixun/xiangqing/441281.html","tier":"mandatory","version":"2024版","effectiveFrom":"2024-08-27","note":"背靠背条款在大型企业与中小企业之间可被认定无效","title":"最高人民法院关于大型企业与中小企业约定以第三方支付款项为付款前提条款效力问题的批复"}],"revision":{"id":"REV-F-PAY-01","directions":["删除“以收到建设单位付款为前提”的表述，改为发包人按合同节点直接付款。","如果保留背靠背安排，明确发包人收到第三方款项后的最长付款期限和逾期利息。","把发包人的付款义务与承包人的催收义务分开，避免承包人承担第三方信用风险。"],"sideEffects":["发包人可能要求提高合同价或增加担保。","直接引用最高法批复前，要确认承包人属于中小企业、发包人属于大型企业或机关事业单位。"],"requiresHumanReview":true,"model":"deterministic:revision-template-v1","sourceCitations":[{"sourceId":"SRC-SME-PAY-2025","articleNo":"9","quote":"不得约定以收到第三方付款作为向中小企业支付款项的条件或者按照第三方付款进度比例支付中小企业款项","url":"https://www.gov.cn/zhengce/zhengceku/202503/content_7015405.htm","tier":"mandatory","version":"2025修订版","effectiveFrom":"2025-06-01","note":"前提：承包人为中小企业、发包人为大型企业或机关事业单位；大型企业不得以第三方付款为付款条件","title":"保障中小企业款项支付条例（第九条）"},{"sourceId":"SRC-SPC-2024-11","articleNo":"1","quote":"大型企业在建设工程施工、采购货物或者服务过程中，与中小企业约定以收到第三方向其支付的款项为付款前提的","url":"https://www.court.gov.cn/zixun/xiangqing/441281.html","tier":"mandatory","version":"2024版","effectiveFrom":"2024-08-27","note":"背靠背条款在大型企业与中小企业之间可被认定无效","title":"最高人民法院关于大型企业与中小企业约定以第三方支付款项为付款前提条款效力问题的批复"}]},"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文可在第3.3条原文中逐字定位，且页码与偏移一致。","quote":"建设单位未支付的部分，发包人不承担支付义务"},"devilVote":{"vote":1,"grade":"A","weight":1,"reason":"条款明确约定建设单位未支付的部分，发包人不承担支付义务，直接形成以业主付款为条件的背靠背付款风险。","quote":"建设单位未支付的部分，发包人不承担支付义务。"},"score":1,"decision":"adopt","decisionReason":"加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全","hallucinations":0,"errors":[]}},{"id":"F-PAY-03","ruleId":"PAY-03","title":"质量保证金比例超限","claim":"质量保证金预留比例 5%，超过 3% 的上限","baselineRef":"建质〔2017〕138 号、GF-2017-0201 第 15.3 条","severity":"critical","direction":"adverse","page":4,"clauseNo":"4.1","startOffset":746,"endOffset":748,"quote":"5%","sourceCitations":[{"sourceId":"SRC-MOHURD-2017-138","articleNo":"7","quote":"保证金总预留比例不得高于工程价款结算总额的3%","url":"https://www.gov.cn/gongbao/content/2017/content_5244884.htm","tier":"mandatory","version":"2017版","effectiveFrom":"2017-07-01","note":"质保金总预留比例上限","title":"建设工程质量保证金管理办法"}],"revision":{"id":"REV-F-PAY-03","directions":["将质量保证金总预留比例降到不超过 3%，并写明计算基数。","明确缺陷责任期届满后的返还节点、申请材料和逾期返还责任。","允许以银行保函或工程质量保险替代现金预留，减少现金流占用。"],"sideEffects":["比例下调可能提高发包人的履约担忧，需要同步约定保修责任。"],"requiresHumanReview":true,"model":"deterministic:revision-template-v1","sourceCitations":[{"sourceId":"SRC-MOHURD-2017-138","articleNo":"7","quote":"保证金总预留比例不得高于工程价款结算总额的3%","url":"https://www.gov.cn/gongbao/content/2017/content_5244884.htm","tier":"mandatory","version":"2017版","effectiveFrom":"2017-07-01","note":"质保金总预留比例上限","title":"建设工程质量保证金管理办法"}]},"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文可在第4条原文中逐字定位，页码与偏移一致。","quote":"5%"},"devilVote":{"vote":1,"grade":"A","weight":1,"reason":"原文明确约定按工程价款结算总额的5%预留质量保证金，支持“比例为5%”这一事实，无法用原文推翻其超过3%上限的风险主张。","quote":"4.1 发包人按工程价款结算总额的 **5%** 预留工程质量保证金。"},"score":1,"decision":"adopt","decisionReason":"加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全","hallucinations":0,"errors":[]}},{"id":"F-TIME-02","ruleId":"TIME-02","title":"工期违约金无上限","claim":"工期违约金按日 0.5% 计且不设上限，与损失相当原则不符","baselineRef":"民法典第 585 条；实务惯例封顶于合同价 5%–10%","severity":"major","direction":"adverse","page":5,"clauseNo":"5.2","startOffset":886,"endOffset":890,"quote":"不设上限","sourceCitations":[{"sourceId":"SRC-CIVIL-CODE-585","articleNo":"585","quote":"约定的违约金过分高于造成的损失的，人民法院或者仲裁机构可以根据当事人的请求予以适当减少","url":"https://www.moj.gov.cn/pub/sfbgw/zwgkztzl/2025nianzhuanti/2025mfdxcy/2025mfdxcy_mfdql/202505/t20250507_518708.html","tier":"mandatory","version":"2020版","effectiveFrom":"2021-01-01","note":"违约金过分高于损失时可请求酌减","title":"中华人民共和国民法典（第五百八十五条）"}],"revision":{"id":"REV-F-TIME-02","directions":["工期违约金按日费率保留，但设置累计上限（如合同价的 5%–10%），超过部分不再计取。","区分承包人原因、发包人原因和不可抗力造成的工期延误，分别约定顺延和费用。","增加违约金与实际损失关系的复核机制，避免约定明显过高后被请求调减。"],"sideEffects":["设置上限会降低对承包人的约束，发包人可能要求其他履约保障。"],"requiresHumanReview":true,"model":"deterministic:revision-template-v1","sourceCitations":[{"sourceId":"SRC-CIVIL-CODE-585","articleNo":"585","quote":"约定的违约金过分高于造成的损失的，人民法院或者仲裁机构可以根据当事人的请求予以适当减少","url":"https://www.moj.gov.cn/pub/sfbgw/zwgkztzl/2025nianzhuanti/2025mfdxcy/2025mfdxcy_mfdql/202505/t20250507_518708.html","tier":"mandatory","version":"2020版","effectiveFrom":"2021-01-01","note":"违约金过分高于损失时可请求酌减","title":"中华人民共和国民法典（第五百八十五条）"}]},"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文可在指定条款原文中逐字定位，且页码与偏移一致。","quote":"不设上限"},"devilVote":{"vote":1,"grade":"A","weight":1,"reason":"原文明确约定工期违约金不设上限，并持续至工程实际竣工之日；结合5.1约定的每日按签约合同价0.5%计收，支持该条款存在工期违约金无上限的风险主张。","quote":"5.2 前述工期违约金**不设上限**，直至工程实际竣工之日止。"},"score":1,"decision":"adopt","decisionReason":"加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全","hallucinations":0,"errors":[]}},{"id":"F-CHG-02","ruleId":"CHG-02","title":"变更估价缺少逾期视为认可","claim":"变更估价审批未约定\"发包人逾期未批视为认可\"，审批可被无限拖延","baselineRef":"GF-2017-0201 第 10.4.2 条默示认可机制","severity":"major","direction":"adverse","page":6,"clauseNo":"6.3","startOffset":1015,"endOffset":1039,"quote":"发包人应在收到变更估价申请后 14 日内审批完毕","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"10.4.2","quote":"发包人逾期未完成审批或未提出异议的，视为认可承包人提交的变更估价申请","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"示范文本的变更估价默示认可机制；本样本只写14日审批，没有约定逾期后果","title":"建设工程施工合同（示范文本）"}],"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文可在第6.3条逐字定位，页码及偏移与声称位置一致。","quote":"发包人应在收到变更估价申请后 14 日内审批完毕"},"devilVote":{"vote":-1,"grade":"A","weight":1,"reason":"第6.3条明确规定发包人应在收到变更估价申请后14日内审批完毕，审批期限已经受到明确限制，因此不能据此认定审批可被无限拖延。","quote":"发包人应在收到变更估价申请后 14 日内审批完毕。"},"score":0,"decision":"drop","decisionReason":"加权得分 0.000 \u003c 0.2，丢弃","hallucinations":0,"errors":[]}},{"id":"F-QTY-01","ruleId":"QTY-01","title":"工程量偏差调价区间被压窄","claim":"工程量偏差调价区间收缩至 ±10%，超出部分仍按原单价，缺少示范文本要求的清单偏差修正机制","baselineRef":"GF-2017-0201 第 1.13 条（工程量清单偏差超出约定范围应修正并调价）；15% 仅是产品参考阈值，来自第 10.4.1 条变更工程量规则，不直接适用于本样本","severity":"major","direction":"adverse","page":7,"clauseNo":"7.2","startOffset":1164,"endOffset":1167,"quote":"10%","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"1.13","quote":"工程量清单偏差超出专用合同条款约定的工程量偏差范围的","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"示范文本要求偏差超出专用条款约定范围时修正清单并调价；本样本专用条款把超出±10%部分仍按原单价，属于压窄调价区间","title":"建设工程施工合同（示范文本）"}],"revision":{"id":"REV-F-QTY-01","directions":["按 GF-2017-0201 第 1.13 条建立清单偏差修正机制：超出专用条款约定范围时调整综合单价。","把 ±10% 阈值、调整公式、计量周期和争议处理写成可计算规则，不只写“按原单价”。","约定发包人或监理逾期核对工程量的后果，避免计量争议拖到结算。"],"sideEffects":["调整单价可能增加发包人成本；需要明确基准价和风险范围。"],"requiresHumanReview":true,"model":"deterministic:revision-template-v1","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"1.13","quote":"工程量清单偏差超出专用合同条款约定的工程量偏差范围的","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"示范文本要求偏差超出专用条款约定范围时修正清单并调价；本样本专用条款把超出±10%部分仍按原单价，属于压窄调价区间","title":"建设工程施工合同（示范文本）"}]},"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文可在第7条原文中逐字定位，页码与偏移一致。","quote":"10%"},"devilVote":{"vote":1,"grade":"A","weight":1,"reason":"原文明确将工程量偏差调价规则限定为±10%以内及超出部分均执行原综合单价，未规定超出部分修正并调价，因此该风险主张成立。","quote":"实际工程量与清单工程量的偏差在 **±10% 以内**的，执行原综合单价，不予调整；超出 ±10% 的部分，仍执行原综合单价。"},"score":1,"decision":"adopt","decisionReason":"加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全","hallucinations":0,"errors":[]}},{"id":"F-RISK-01","ruleId":"RISK-01","title":"不可抗力损失全部由承包人承担","claim":"不可抗力造成的工程、材料设备、机械损失与停工损失全部由承包人承担，且不得索赔工期","baselineRef":"GF-2017-0201 第 17.3 条（不可抗力损失由双方按规则分担）","severity":"critical","direction":"adverse","page":8,"clauseNo":"8.1","startOffset":1300,"endOffset":1309,"quote":"均由承包人自行承担","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"17.3","quote":"永久工程、已运至施工现场的材料和工程设备的损坏，以及因工程损坏造成的第三人人员伤亡和财产损失由发包人承担","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"永久工程、现场材料设备及第三人损失由发包人承担，不是全部由承包人承担","title":"建设工程施工合同（示范文本）"},{"sourceId":"SRC-GF2017-0201","articleNo":"17.3","quote":"因不可抗力影响承包人履行合同约定的义务，已经引起或将引起工期延误的，应当顺延工期，由此导致承包人停工的费用损失由发包人和承包人合理分担，停工期间必须支付的工人工资由发包人承担","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"不可抗力导致工期延误应顺延，停工费用合理分担，工人工资由发包人承担","title":"建设工程施工合同（示范文本）"}],"revision":{"id":"REV-F-RISK-01","directions":["按 GF-2017-0201 第 17.3.2 条重写损失分担：永久工程、现场材料设备及第三人损失由发包人承担，承包人施工设备由承包人承担。","明确不可抗力导致工期延误应当顺延，停工费用由双方合理分担，停工期间必须支付的工人工资由发包人承担。","删除“不得提出费用补偿或工期顺延”的绝对表述，并补充通知、证据、减损和迟延履行不免责的机制。"],"sideEffects":["发包人可能要求承包人投保或设置费用上限，需要结合项目风险水平单独谈判。","不可抗力与异常恶劣气候、不利物质条件边界不同，修改时要避免把三者混为一条。"],"requiresHumanReview":true,"model":"deterministic:revision-template-v1","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"17.3","quote":"永久工程、已运至施工现场的材料和工程设备的损坏，以及因工程损坏造成的第三人人员伤亡和财产损失由发包人承担","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"永久工程、现场材料设备及第三人损失由发包人承担，不是全部由承包人承担","title":"建设工程施工合同（示范文本）"},{"sourceId":"SRC-GF2017-0201","articleNo":"17.3","quote":"因不可抗力影响承包人履行合同约定的义务，已经引起或将引起工期延误的，应当顺延工期，由此导致承包人停工的费用损失由发包人和承包人合理分担，停工期间必须支付的工人工资由发包人承担","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"不可抗力导致工期延误应顺延，停工费用合理分担，工人工资由发包人承担","title":"建设工程施工合同（示范文本）"}]},"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文可在第8条原文中逐字定位，页码与偏移一致。","quote":"均由承包人自行承担"},"devilVote":{"vote":1,"grade":"A","weight":1,"reason":"第8.1条明确将不可抗力造成的工程、现场材料设备、施工机械设备损失及停工损失全部由承包人承担；第8.2条另规定承包人不得因此提出费用补偿或工期顺延。","quote":"由此造成的工程本身、已运至施工现场的材料设备、承包人施工机械设备的所有损失，以及因不可抗力导致的停工损失，均由承包人自行承担"},"score":1,"decision":"adopt","decisionReason":"加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全","hallucinations":0,"errors":[]}},{"id":"F-SETTLE-01","ruleId":"SETTLE-01","title":"核减率罚则","claim":"核减率超 5% 即承担审计费并按核减额 20% 支付违约金，比例偏高可主张调整","baselineRef":"司法实践一般认可限制高估冒算条款，但比例过高可请求调整","severity":"minor","direction":"adverse","page":9,"clauseNo":"9.3","startOffset":1475,"endOffset":1485,"quote":"按核减金额的 20%","sourceCitations":[{"sourceId":"SRC-BJ1ZY-2026-GAOGU","articleNo":"2.3","quote":"承包人通常会以约定的违约金过分高于造成的损失为由请求法院调减违约金","url":"https://bj1zy.bjcourt.gov.cn/article/detail/2026/06/id/9335302.shtml","tier":"industry","version":"2026-05-31","effectiveFrom":"2026-05-31","note":"司法实践说明：限制高估冒算条款原则上有效，但过高违约金可请求调减；这不是 20% 上限的强制规定，不能单独支撑 adopt","title":"建设工程施工合同中的“隐形陷阱”与维权指南（“高估冒算”条款部分）"}],"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文可在第9.3条原文中逐字定位，页码与偏移一致。","quote":"按核减金额的 20%"},"devilVote":{"vote":1,"grade":"A","weight":1,"reason":"原文明确约定核减率超过5%时，超出部分的审计费用由承包人承担，并按核减金额的20%支付违约金，直接支持该风险主张。","quote":"经审计核减率超过 5% 的，超出部分的审计费用由承包人承担，并按核减金额的 20% 向发包人支付违约金。"},"score":1,"decision":"downgrade","decisionReason":"只有行业惯例依据，不能 adopt，降级为待人工确认","hallucinations":0,"errors":[]}},{"id":"F-MISS-01","ruleId":"MISS-01","title":"缺陷责任期约定缺失","claim":"缺陷责任期的期限、起算时点与质保金返还方式均未约定，质保金返还没有依据","baselineRef":"GF-2017-0201 第 15.2 / 15.3 条","severity":"major","direction":"adverse","page":10,"clauseNo":"10.2","startOffset":1581,"endOffset":1585,"quote":"未作约定","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"15.2","quote":"合同当事人应在专用合同条款约定缺陷责任期的具体期限","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"缺陷责任期必须约定具体期限，且最长不超过24个月","title":"建设工程施工合同（示范文本）"},{"sourceId":"SRC-GF2017-0201","articleNo":"15.3.3","quote":"发包人应当在核实后14天内将保证金返还承包人","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"缺陷责任期届满后质保金的返还节点；本样本未约定返还方式","title":"建设工程施工合同（示范文本）"}],"revision":{"id":"REV-F-MISS-01","directions":["在专用合同条款写明缺陷责任期的具体期限，最长不超过 24 个月，并明确自工程通过竣工验收之日起计算。","补充缺陷责任期届满后的质保金返还程序：承包人申请、发包人 14 天内核实并返还，逾期承担违约责任。","区分承包人原因、他人原因造成缺陷的维修费用与质保金扣除，避免把非承包人责任也扣到保证金里。"],"sideEffects":["明确返还节点会压缩发包人占用质保金的空间，可能换来更严格的保修责任或保函要求。","缺陷责任期与保修期是两个期限，修改时不要把两者的起算点和长度混在一起。"],"requiresHumanReview":true,"model":"deterministic:revision-template-v1","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"15.2","quote":"合同当事人应在专用合同条款约定缺陷责任期的具体期限","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"缺陷责任期必须约定具体期限，且最长不超过24个月","title":"建设工程施工合同（示范文本）"},{"sourceId":"SRC-GF2017-0201","articleNo":"15.3.3","quote":"发包人应当在核实后14天内将保证金返还承包人","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"缺陷责任期届满后质保金的返还节点；本样本未约定返还方式","title":"建设工程施工合同（示范文本）"}]},"review":{"clauseVote":{"vote":1,"grade":"A","weight":1,"reason":"引文可在第10条原文中逐字定位，页码与偏移一致。","quote":"未作约定"},"devilVote":{"vote":1,"grade":"A","weight":1,"reason":"条款明确说明缺陷责任期的具体期限、起算时点及保修金返还方式均未作约定，未提供质保金返还依据；原文未显示这些事项由发包人承担或另有明确约定。","quote":"10.2 双方对缺陷责任期的具体期限、起算时点及保修金的返还方式未作约定。"},"score":1,"decision":"adopt","decisionReason":"加权得分 1.000 ≥ 0.6，且合同锚、条文锚齐全","hallucinations":0,"errors":[]}},{"id":"F-CLM-01","ruleId":"CLM-01","title":"索赔意向通知期限偏离","claim":"索赔意向通知期限为 56 日（示范文本 28 日），期限放宽对承包人有利，不构成风险","baselineRef":"GF-2017-0201 第 19.1 条（28 天）","severity":"minor","direction":"protection","page":11,"clauseNo":"11.1","startOffset":1653,"endOffset":1657,"quote":"56 日","sourceCitations":[{"sourceId":"SRC-GF2017-0201","articleNo":"19.1","quote":"承包人应在知道或应当知道索赔事件发生后28天内","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration","version":"2017版","effectiveFrom":"2017-10-01","note":"示范文本的索赔意向通知期限基准","title":"建设工程施工合同（示范文本）"}]}],"sourceIndex":[{"sourceId":"SRC-MOHURD-2017-138","title":"建设工程质量保证金管理办法","issuer":"住房城乡建设部、财政部","version":"2017版","effectiveFrom":"2017-07-01","url":"https://www.gov.cn/gongbao/content/2017/content_5244884.htm","tier":"mandatory"},{"sourceId":"SRC-GF2017-0201","title":"建设工程施工合同（示范文本）","issuer":"住房城乡建设部、国家工商行政管理总局","version":"2017版","effectiveFrom":"2017-10-01","url":"https://htsfwb.samr.gov.cn/View?id=082423f0-e9cb-41a2-b88c-bdc70b5619d8","tier":"demonstration"},{"sourceId":"SRC-CIVIL-CODE-585","title":"中华人民共和国民法典（第五百八十五条）","issuer":"全国人民代表大会","version":"2020版","effectiveFrom":"2021-01-01","url":"https://www.moj.gov.cn/pub/sfbgw/zwgkztzl/2025nianzhuanti/2025mfdxcy/2025mfdxcy_mfdql/202505/t20250507_518708.html","tier":"mandatory"},{"sourceId":"SRC-BID-REG-58","title":"中华人民共和国招标投标法实施条例（第五十八条）","issuer":"国务院","version":"2019修订版","effectiveFrom":"2019-03-02","url":"https://www.ndrc.gov.cn/xxgk/zcfb/qt/201511/t20151103_967423_ext.html","tier":"mandatory"},{"sourceId":"SRC-SPC-CIVIL-PROC-28","title":"最高人民法院关于适用《中华人民共和国民事诉讼法》的解释（第二十八条）","issuer":"最高人民法院","version":"2022修正版","effectiveFrom":"2022-04-10","url":"https://cicc.court.gov.cn/html/1/380/385/12829.html","tier":"mandatory"},{"sourceId":"SRC-SME-PAY-2025","title":"保障中小企业款项支付条例（第九条）","issuer":"国务院","version":"2025修订版","effectiveFrom":"2025-06-01","url":"https://www.gov.cn/zhengce/zhengceku/202503/content_7015405.htm","tier":"mandatory"},{"sourceId":"SRC-SPC-2024-11","title":"最高人民法院关于大型企业与中小企业约定以第三方支付款项为付款前提条款效力问题的批复","issuer":"最高人民法院","version":"2024版","effectiveFrom":"2024-08-27","url":"https://www.court.gov.cn/zixun/xiangqing/441281.html","tier":"mandatory"},{"sourceId":"SRC-BJ1ZY-2026-GAOGU","title":"建设工程施工合同中的“隐形陷阱”与维权指南（“高估冒算”条款部分）","issuer":"北京市第一中级人民法院","version":"2026-05-31","effectiveFrom":"2026-05-31","url":"https://bj1zy.bjcourt.gov.cn/article/detail/2026/06/id/9335302.shtml","tier":"industry"}],"review":{"panel":{"clause":{"model":"gpt-6.1-terra","family":"gpt"},"devil":{"model":"gpt-6.1-terra","family":"gpt"},"crossFamily":false},"generatedAt":"2026-11-27T12:08:13.289Z","runId":"RUN-20261127120659-72639496","stats":{"hits":9,"voted":9,"adopt":7,"downgrade":1,"drop":1,"hold":0,"hallucinations":0,"calls":18,"promptTokens":0},"evidencePack":{"path":"runs/RUN-20261127120659-72639496/evidence-pack.json","missing":0,"limitations":0,"findings":9}}}</script>
+<script>
+  (function(){
+    var byId = {};
+    var data = JSON.parse(document.getElementById("payload").textContent);
+    data.findings.forEach(function(f){ byId[f.id] = f; });
+    document.querySelectorAll("mark").forEach(function(m){
+      var f = byId[m.getAttribute("data-f")];
+      if (f) m.classList.add(f.direction === "adverse" ? "adverse" : "protection");
+      m.addEventListener("click", function(){
+        var card = document.querySelector('.card[data-f="' + m.getAttribute("data-f") + '"]');
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+    document.querySelectorAll(".card").forEach(function(card){
+      card.addEventListener("click", function(e){
+        if (e.target.closest("details") || e.target.closest("a") || e.target.closest("button")) return;
+        var m = document.getElementById("m-" + card.getAttribute("data-f"));
+        if (!m) return;
+        m.scrollIntoView({ behavior: "smooth", block: "center" });
+        m.classList.add("flash");
+        setTimeout(function(){ m.classList.remove("flash"); }, 900);
+      });
+    });
+
+    document.querySelectorAll(".card-toggle").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var card = btn.closest(".card");
+        var open = card.classList.toggle("open");
+        btn.textContent = open ? "收起 －" : "展开 ＋";
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    });
+    document.querySelectorAll(".filters button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        document.querySelectorAll(".filters button").forEach(function(b){ b.classList.remove("on"); });
+        btn.classList.add("on");
+        var want = btn.getAttribute("data-filter");
+        document.querySelectorAll(".card").forEach(function(card){
+          var show = want === "all" || card.getAttribute("data-dir") === want || card.getAttribute("data-decision") === want;
+          card.style.display = show ? "" : "none";
+        });
+      });
+    });
+
+    var paper = document.querySelector(".paper");
+    var zoomValue = document.getElementById("zoomValue");
+    var currentZoom = 1;
+    function applyZoom(){
+      if (paper) paper.style.setProperty("--doc-zoom", String(currentZoom));
+      if (zoomValue) zoomValue.textContent = Math.round(currentZoom * 100) + "%";
+    }
+    var zoomIn = document.getElementById("zoomIn");
+    var zoomOut = document.getElementById("zoomOut");
+    if (zoomIn) zoomIn.addEventListener("click", function(){
+      currentZoom = Math.min(2.4, Math.round((currentZoom + 0.1) * 10) / 10);
+      applyZoom();
+    });
+    if (zoomOut) zoomOut.addEventListener("click", function(){
+      currentZoom = Math.max(0.7, Math.round((currentZoom - 0.1) * 10) / 10);
+      applyZoom();
+    });
+    applyZoom();
+  })();
+</script>
+<script>
+  (function(){
+    var stageLabel = {starting:"启动", parsing:"解析合同", scanning:"扫描规则", planning:"生成计划",
+      reviewing:"双票核验", judging:"加权判决", done:"完成", failed:"失败"};
+    var stageEl = document.getElementById("progressStage");
+    var countEl = document.getElementById("progressCount");
+    var fillEl = document.getElementById("progressFill");
+    var msgEl = document.getElementById("progressMsg");
+    var errorsEl = document.getElementById("progressErrors");
+    var planStatus = document.getElementById("planStatus");
+    var planMsg = document.getElementById("planMsg");
+    var planDetail = document.getElementById("planDetail");
+    var makePlanBtn = document.getElementById("makePlan");
+    var confirmBtn = document.getElementById("confirmReview");
+    var planHint = document.getElementById("planHint");
+    var fileInput = document.getElementById("contractFile");
+    var uploadBtn = document.getElementById("uploadContract");
+    var uploadStatus = document.getElementById("uploadStatus");
+    var uploadMsg = document.getElementById("uploadMsg");
+    var focusInputs = document.querySelectorAll("#focusChips input");
+    var flowSteps = document.querySelectorAll(".flow-step");
+    var focusLabels = {
+      payment: "付款 / 价格", settlement: "结算", schedule: "工期",
+      change: "变更 / 计量", claim: "索赔", warranty: "质保 / 保证金", risk: "不可抗力 / 风险分担"
+    };
+    var polling = false;
+    var sawRunning = false;
+    var currentPlan = null;
+    var data = JSON.parse(document.getElementById("payload").textContent);
+    var sourceById = {};
+    (data.sourceIndex || []).forEach(function(s){ sourceById[s.sourceId] = s; });
+
+    function setPlanStatus(text, cls){
+      planStatus.textContent = text;
+      planStatus.style.color = cls === "bad" ? "var(--red)" : (cls === "good" ? "var(--green)" : "var(--blue)");
+    }
+
+    function paintFlow(stage, status){
+      var active = 0;
+      if (stage === "planning") active = 2;
+      else if (stage === "reviewing" || stage === "judging") active = 4;
+      else if (stage === "done") active = 6;
+      else if (stage === "parsing" || stage === "scanning" || stage === "starting") active = 1;
+      Array.prototype.forEach.call(flowSteps, function(step, i){
+        var n = i + 1;
+        step.classList.remove("on", "done");
+        if (status === "failed" && n === active) step.classList.add("on");
+        else if (active > n || active === 6) step.classList.add("done");
+        else if (active === n) step.classList.add("on");
+      });
+    }
+
+    function kv(label, value){
+      var d = document.createElement("div"); d.className = "plan-kv";
+      var k = document.createElement("span"); k.className = "k"; k.textContent = label;
+      var v = document.createElement("span"); v.className = "v"; v.textContent = value;
+      d.appendChild(k); d.appendChild(v); return d;
+    }
+
+    function section(label, nodes){
+      var s = document.createElement("div"); s.className = "plan-section";
+      var b = document.createElement("b"); b.textContent = label; s.appendChild(b);
+      nodes.forEach(function(n){ s.appendChild(n); });
+      return s;
+    }
+
+    function chip(text, tier, href){
+      var a = document.createElement("a");
+      a.className = "plan-chip" + (tier === "demonstration" ? " demo" : "");
+      a.textContent = text;
+      if (href) { a.href = href; a.target = "_blank"; a.rel = "noreferrer"; }
+      return a;
+    }
+
+    function selectedFocus(){
+      return Array.prototype.slice.call(focusInputs).filter(function(input){ return input.checked; }).map(function(input){ return input.value; });
+    }
+
+    function applyFocus(values){
+      var list = Array.isArray(values) ? values : [];
+      Array.prototype.forEach.call(focusInputs, function(input){ input.checked = list.indexOf(input.value) >= 0; });
+    }
+
+    function markFocusChanged(){
+      if (!currentPlan) return;
+      currentPlan = null;
+      confirmBtn.disabled = true;
+      makePlanBtn.disabled = false;
+      setPlanStatus("方向已改", "bad");
+      planMsg.textContent = "审查方向已变化，当前计划不再匹配；请重新生成计划。";
+      planHint.textContent = "重新生成计划后才能确认";
+    }
+
+    function renderPlan(result){
+      if (!result || !result.ok || !result.plan) return false;
+      currentPlan = result.plan;
+      applyFocus(result.request ? result.request.focus : []);
+      var consumed = result.status === "consumed";
+      setPlanStatus(consumed ? "已使用" : "待确认", consumed ? "bad" : "");
+      planMsg.textContent = consumed
+        ? "这个计划已经启动过；请重新生成计划，不能重复启动同一份计划。"
+        : "这是确定性计划：规则来自本轮扫描，依据源来自内置条文库；生成计划没有调用模型。";
+      planDetail.innerHTML = "";
+
+      var grid = document.createElement("div"); grid.className = "plan-grid";
+      grid.appendChild(kv("合同", (result.contract.file || "").slice(0, 18) + " · " + String(result.contract.hash).slice(0, 8)));
+      grid.appendChild(kv("条款 / 页", String(result.contract.clauses) + " / " + String(result.contract.pages)));
+      grid.appendChild(kv("方向", (result.request && result.request.focus ? result.request.focus : []).map(function(v){ return focusLabels[v] || v; }).join(" / ") || "未选择"));
+      grid.appendChild(kv("规则包", String(result.plan.rulePacks.length) + " 个"));
+      grid.appendChild(kv("预计调用", String(result.plan.estimated.calls) + " 次 · " + (result.plan.estimated.durationSec ? "约 " + Math.ceil(result.plan.estimated.durationSec / 60) + " 分钟" : "时长未知")));
+      planDetail.appendChild(grid);
+
+      var packs = [];
+      result.plan.rulePacks.forEach(function(p){
+        var c = chip(p.id + ": " + p.rules.join(" / "), "demonstration", null);
+        packs.push(c);
+      });
+      planDetail.appendChild(section("本次跑的规则包", [ (function(){ var d=document.createElement("div"); d.className="plan-chips"; packs.forEach(function(p){d.appendChild(p);}); return d; })() ]));
+
+      var sources = [];
+      (result.plan.sources || []).forEach(function(s){
+        var meta = sourceById[s.sourceId] || {};
+        var label = (meta.title || s.sourceId) + " · 第 " + s.articles.join(" / ") + " 条";
+        sources.push(chip(label, meta.tier || "mandatory", meta.url || null));
+      });
+      planDetail.appendChild(section("条文依据源", [ (function(){ var d=document.createElement("div"); d.className="plan-chips"; sources.forEach(function(p){d.appendChild(p);}); return d; })() ]));
+
+      var ex = document.createElement("ul"); ex.className = "plan-exclusions";
+      (result.plan.exclusions || []).forEach(function(x){ var li=document.createElement("li"); li.textContent=x; ex.appendChild(li); });
+      planDetail.appendChild(section("本次明确不做", [ex]));
+
+      var expiry = document.createElement("div"); expiry.className = "plan-section";
+      expiry.textContent = "计划有效期至 " + new Date(result.expiresAt).toLocaleTimeString("zh-CN", {hour12:false}) + "；过期或合同改动都必须重新生成。";
+      planDetail.appendChild(expiry);
+
+      makePlanBtn.disabled = false;
+      makePlanBtn.textContent = "重新生成计划";
+      confirmBtn.disabled = consumed;
+      planHint.textContent = consumed ? "这份计划已消费，请重新生成" : "确认后才会调用 " + result.plan.estimated.calls + " 次模型";
+      return true;
+    }
+
+    function setBusy(busy, hint){
+      makePlanBtn.disabled = busy;
+      confirmBtn.disabled = busy || !currentPlan;
+      if (fileInput) fileInput.disabled = busy;
+      if (uploadBtn) uploadBtn.disabled = busy;
+      Array.prototype.forEach.call(focusInputs, function(input){ input.disabled = busy; });
+      planHint.textContent = hint || (busy ? "正在运行，别重复启动" : "确认后才会调用模型");
+    }
+
+    function renderProgress(p){
+      if (!p) return;
+      stageEl.textContent = "审查进度 · " + (stageLabel[p.stage] || p.stage || "未知");
+      countEl.textContent = (p.done || 0) + " / " + (p.total || 0);
+      var pct = p.total > 0 ? Math.max(2, Math.round((p.done || 0) * 100 / p.total)) : (p.status === "running" ? 8 : 0);
+      if (p.status === "succeeded") pct = 100;
+      fillEl.style.width = pct + "%";
+      fillEl.className = "progress-fill" + (p.status === "failed" ? " failed" : "");
+      msgEl.textContent = p.message || "";
+      errorsEl.innerHTML = "";
+      (p.errors || []).slice(0, 5).forEach(function(e){
+        var li = document.createElement("li"); li.textContent = e; errorsEl.appendChild(li);
+      });
+      paintFlow(p.stage, p.status);
+      if (p.status === "running") {
+        setBusy(true);
+        setPlanStatus("运行中", "");
+      } else if (p.status === "failed") {
+        setBusy(false);
+        setPlanStatus("上次失败", "bad");
+        planMsg.textContent = "审查失败；当前计划已被消费，请生成新计划再试。";
+        confirmBtn.disabled = true;
+      }
+    }
+
+    function poll(){
+      if (polling) return;
+      polling = true;
+      fetch("/api/progress", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(p){
+        polling = false;
+        renderProgress(p);
+        if (p.status === "running") {
+          sawRunning = true;
+          setTimeout(poll, 1200);
+        }
+        if (p.status === "succeeded" && sawRunning) {
+          setTimeout(function(){ location.reload(); }, 1800);
+        }
+      }).catch(function(){
+        polling = false;
+        makePlanBtn.disabled = true;
+        confirmBtn.disabled = true;
+        msgEl.textContent = "当前是静态报告；启动审查请用 npm run ui。";
+      });
+    }
+
+    if (location.protocol !== "http:" && location.protocol !== "https:") {
+      makePlanBtn.disabled = true;
+      confirmBtn.disabled = true;
+      if (fileInput) fileInput.disabled = true;
+      if (uploadBtn) uploadBtn.disabled = true;
+      Array.prototype.forEach.call(focusInputs, function(input){ input.disabled = true; });
+      return;
+    }
+
+    makePlanBtn.disabled = false;
+    if (fileInput) fileInput.disabled = false;
+    if (uploadBtn) uploadBtn.disabled = false;
+    Array.prototype.forEach.call(focusInputs, function(input){ input.disabled = false; });
+
+    Array.prototype.forEach.call(focusInputs, function(input){
+      input.addEventListener("change", markFocusChanged);
+    });
+
+    uploadBtn.addEventListener("click", function(){
+      var file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        uploadMsg.textContent = "先选择一个 .md / .markdown / .txt 合同文件";
+        return;
+      }
+      if (file.size > 500000) {
+        uploadMsg.textContent = "文件超过 500KB 上限";
+        return;
+      }
+      uploadBtn.disabled = true;
+      fileInput.disabled = true;
+      makePlanBtn.disabled = true;
+      confirmBtn.disabled = true;
+      uploadStatus.textContent = "上传中";
+      uploadMsg.textContent = "读取并解析 " + file.name + "；这一步不调用模型。";
+      file.text().then(function(text){
+        return fetch("/api/contract/upload", {
+          method: "POST",
+          headers: {"content-type": "application/json"},
+          body: JSON.stringify({filename: file.name, text: text}),
+        }).then(function(r){ return r.json(); });
+      }).then(function(result){
+        if (!result.ok) {
+          uploadStatus.textContent = "上传失败";
+          uploadMsg.textContent = (result.message || result.error || "上传失败") + (result.code ? "（" + result.code + "）" : "");
+          setBusy(false);
+          makePlanBtn.disabled = false;
+          uploadBtn.disabled = false;
+          fileInput.disabled = false;
+          return;
+        }
+        uploadStatus.textContent = "已切换";
+        uploadMsg.textContent = "已载入 " + result.contract.file + " · hash " + String(result.contract.hash).slice(0, 12) + "，正在刷新页面…";
+        setTimeout(function(){ location.reload(); }, 700);
+      }).catch(function(error){
+        uploadStatus.textContent = "上传失败";
+        uploadMsg.textContent = "上传请求失败：" + error.message;
+        setBusy(false);
+        makePlanBtn.disabled = false;
+        uploadBtn.disabled = false;
+        fileInput.disabled = false;
+      });
+    });
+
+    makePlanBtn.addEventListener("click", function(){
+      var focus = selectedFocus();
+      if (!focus.length) {
+        setPlanStatus("未选方向", "bad");
+        planMsg.textContent = "至少选择一个审查方向；没有方向的计划不会启动。";
+        return;
+      }
+      makePlanBtn.disabled = true;
+      confirmBtn.disabled = true;
+      setPlanStatus("生成中", "");
+      planMsg.textContent = "正在解析合同、扫描规则、组装依据源；这一步不调用模型。";
+      fetch("/api/review/plan", {
+        method: "POST",
+        headers: {"content-type": "application/json"},
+        body: JSON.stringify({focus: focus}),
+      }).then(function(r){ return r.json(); }).then(function(result){
+        if (!result.ok) {
+          makePlanBtn.disabled = false;
+          setPlanStatus("生成失败", "bad");
+          planMsg.textContent = (result.message || result.error || "计划生成失败") + (result.code ? "（" + result.code + "）" : "");
+          return;
+        }
+        if (!renderPlan(result)) {
+          makePlanBtn.disabled = false;
+          setPlanStatus("计划无效", "bad");
+          planMsg.textContent = "计划返回结构不完整";
+        }
+      }).catch(function(error){
+        makePlanBtn.disabled = false;
+        setPlanStatus("生成失败", "bad");
+        planMsg.textContent = "计划请求失败：" + error.message;
+      });
+    });
+
+    confirmBtn.addEventListener("click", function(){
+      if (!currentPlan) return;
+      if (!confirm("确认启动审查？会调用 " + currentPlan.estimated.calls + " 次模型，约 " + Math.ceil(currentPlan.estimated.durationSec / 60) + " 分钟。")) return;
+      confirmBtn.disabled = true;
+      makePlanBtn.disabled = true;
+      setPlanStatus("启动中", "");
+      planMsg.textContent = "正在校验计划有效期和合同 hash，然后启动审查进程…";
+      fetch("/api/review/start", {
+        method: "POST",
+        headers: {"content-type": "application/json"},
+        body: JSON.stringify({planId: currentPlan.planId}),
+      }).then(function(r){ return r.json(); }).then(function(result){
+        if (!result.ok) {
+          var terminal = result.code === "PLAN_USED" || result.code === "PLAN_EXPIRED" || result.code === "PLAN_CONTRACT_MISMATCH" || result.code === "PLAN_NOT_FOUND" || result.code === "PLAN_INVALID" || result.code === "PLAN_INVALID_ID" || result.code === "SPAWN_FAILED" || result.code === "PLAN_CONSUME_FAILED";
+          confirmBtn.disabled = terminal;
+          makePlanBtn.disabled = false;
+          setPlanStatus(terminal ? "计划已失效" : "启动失败", "bad");
+          planMsg.textContent = (result.message || result.error || "启动失败") + (result.code ? "（" + result.code + "）" : "");
+          return;
+        }
+        setPlanStatus("已启动", "good");
+        planMsg.textContent = "计划已确认，审查进程已启动；进度会每 1.2 秒刷新。";
+        poll();
+      }).catch(function(error){
+        confirmBtn.disabled = false;
+        makePlanBtn.disabled = false;
+        setPlanStatus("启动失败", "bad");
+        planMsg.textContent = "启动请求失败：" + error.message;
+      });
+    });
+
+    fetch("/api/review/plan", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(result){
+      if (result.ok) {
+        renderPlan(result);
+        if (result.status === "pending") setPlanStatus("待确认 · 已恢复", "");
+      }
+    }).catch(function(){});
+    poll();
+  })();
+</script>
+<script>
+  (function(){
+    var btn = document.getElementById("runCheck");
+    var msg = document.getElementById("checkMsg");
+    var grid = document.getElementById("checkGrid");
+    var checking = false;
+
+    function retryRole(role, button, useBackup){
+      if (checking) return;
+      checking = true;
+      button.disabled = true;
+      btn.disabled = true;
+      msg.textContent = (useBackup ? "正在用备用模型重试 " : "正在重试 ") + role + "，只发 1 次调用；结果会更新这张卡。";
+      fetch("/api/model-check", {
+        method: "POST",
+        headers: {"content-type": "application/json"},
+        body: JSON.stringify({role: role, backup: !!useBackup}),
+      }).then(function(r){ return r.json(); }).then(function(result){
+        checking = false;
+        btn.disabled = false;
+        renderResult(result);
+      }).catch(function(error){
+        checking = false;
+        btn.disabled = false;
+        button.disabled = false;
+        msg.textContent = "重试失败：" + error.message;
+      });
+    }
+
+    function card(role, backups){
+      var el = document.createElement("div");
+      el.className = "check-card " + (role.ok ? "ok" : "fail");
+      var name = document.createElement("div");
+      name.className = "name";
+      name.textContent = role.label + " · " + (role.ok ? "通过" : "错误");
+      var kv = document.createElement("div");
+      kv.className = "kv";
+      kv.textContent = role.model + " · " + role.latencyMs + "ms · 期望 " +
+        (role.expectedVote > 0 ? "+1" : role.expectedVote) + " / 实际 " +
+        (role.actualVote === null ? "无" : role.actualVote) + " · " + (role.grade || "无证据等级");
+      el.appendChild(name);
+      el.appendChild(kv);
+      if (role.error) {
+        var err = document.createElement("div");
+        err.className = "err";
+        err.textContent = "错误：" + role.error;
+        el.appendChild(err);
+      }
+      if (role.reason) {
+        var why = document.createElement("div");
+        why.className = "why";
+        why.textContent = "理由：" + role.reason;
+        el.appendChild(why);
+      }
+      var retry = document.createElement("button");
+      retry.className = "retry";
+      retry.type = "button";
+      retry.textContent = "重试此角色";
+      retry.addEventListener("click", function(){ retryRole(role.role, retry, false); });
+      el.appendChild(retry);
+      if (backups && backups[role.role]) {
+        var alt = document.createElement("button");
+        alt.className = "retry";
+        alt.type = "button";
+        alt.textContent = "备用模型重试";
+        alt.addEventListener("click", function(){ retryRole(role.role, alt, true); });
+        el.appendChild(alt);
+      }
+      return el;
+    }
+
+    function renderResult(result){
+      grid.innerHTML = "";
+      if (result.error && !result.roles) {
+        msg.textContent = "自检失败：" + result.error;
+        var diagOnError = document.getElementById("diagnostics");
+        if (diagOnError) diagOnError.open = true;
+        return;
+      }
+      var backups = result.backups || {};
+      var backupText = backups.clause || backups.devil
+        ? "备用模型：" + (backups.clause || "条款派未配置") + " / " + (backups.devil || "反方未配置")
+        : "备用模型未配置；在 .env 填 CLAUSE_BACKUP_MODEL / DEVIL_BACKUP_MODEL 后会出现“备用模型重试”。";
+      msg.textContent = (result.ok
+        ? "两个角色都通过：JSON、证据等级、投票语义没有偏离。"
+        : "有角色不按约束工作，错误已显示。") + " " + backupText;
+      if (result.ok === false) {
+        var diag = document.getElementById("diagnostics");
+        if (diag) diag.open = true;
+      }
+      (result.roles || []).forEach(function(role){ grid.appendChild(card(role, backups)); });
+    }
+
+    btn.addEventListener("click", function(){
+      btn.disabled = true;
+      msg.textContent = "正在打模型，约 1–2 分钟；失败会显示在下面的卡片里。";
+      grid.innerHTML = "";
+      fetch("/api/model-check", {method: "POST"}).then(function(r){ return r.json(); }).then(function(result){
+        btn.disabled = false;
+        renderResult(result);
+      }).catch(function(error){
+        btn.disabled = false;
+        msg.textContent = "自检请求失败：" + error.message;
+      });
+    });
+
+    if (location.protocol !== "http:" && location.protocol !== "https:") {
+      btn.disabled = true;
+      msg.textContent = "当前是静态报告；模型自检请用 npm run ui。";
+    } else {
+      fetch("/api/model-check", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(result){
+        if (result.roles) { msg.textContent = "最近一次自检："; renderResult(result); }
+      }).catch(function(){});
+    }
+  })();
+</script>
+</body>
+</html>
